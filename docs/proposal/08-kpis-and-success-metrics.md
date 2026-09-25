@@ -1,36 +1,79 @@
-# Key Performance Indicators (KPIs) and Success Metrics
+# Key Performance Indicators and Success Metrics
 
-To ensure rigorous Evaluation-Driven Development (EDD), every project objective is directly tied to measurable technical, operational, and business metrics. Evaluating Generative AI and RAG pipelines solely on raw accuracy is deceptive—an LLM can sound authoritative while generating ungrounded facts or misinterpreting incomplete context. Therefore, our success framework decouples **retriever quality**, **generator faithfulness**, and **multi-turn interaction efficiency** to evaluate the 100% autonomous system end-to-end.
+## Primary Metric: Paired Diagnosis Accuracy by Batch
 
----
+```text
+Diagnosis Accuracy = correct diagnosis_id predictions / cases in the batch
+```
 
-## Table 2: Key Performance Indicators Aligned with Project Objectives
+Static and self-improving RAG are scored on the same eight cases in each batch. The paired improvement for batch (b) is:
 
-| Objective | Metric & Target Focus | Baseline | Target Value | Evaluation Method |
-| :--- | :--- | :--- | :--- | :--- |
-| **Objective 1:**<br>Closed-Loop Corrective Memory Engine | • **Repeat Diagnostic Error Rate**<br>• **Average Interaction Length**<br>• **Diagnosis Success Rate** | Standard Multi-Turn RAG:<br>• **Avg Turns:** 8.4 turns/session<br>• **Success Rate:** 41.3% | • **Repeat Error Rate:** ≥ 35% reduction<br>• **Avg Turns:** ≤ 4.0 turns/session<br>• **Success Rate:** ≥ 75% | Replay evaluation on 150 anonymized enterprise IT support scenarios (DQA benchmark) |
-| **Objective 2:**<br>Synthetic Knowledge Base Enrichment | • **Zero-Shot Deflection Rate**<br>• **Context Recall (RAGAS)**<br>• **First-Contact Resolution (FCR)** | Static KB without Auto-Q&A:<br>• **Deflection:** 25%–40%<br>• **Context Recall:** ~0.50 | • **Deflection Rate:** ≥ 50%<br>• **Context Recall:** ≥ 0.85<br>• **FCR:** ≥ 60% | RAGAS automated evaluator suite + 1,000 unhandled support ticket log simulation |
-| **Objective 3:**<br>Declarative Prompt Optimization (DSPy) | • **Faithfulness (RAGAS)**<br>• **Prompt Token Reduction**<br>• **Factual Consistency Gain** | Static Hand-Crafted Prompts:<br>• **Faithfulness:** ~0.65<br>• **Token Overhead:** Unoptimized | • **Faithfulness:** ≥ 0.90<br>• **Token Reduction:** ≥ 25% shorter<br>• **Factual Gain:** ≥ 30% | DSPy compiler benchmarking (MIPROv2 / GEPA) against held-out validation traces |
-| **Objective 4:**<br>Autonomous Guardrails & EDD Framework | • **Answer Relevancy (RAGAS)**<br>• **Hallucination / Closed-Domain Error Rate**<br>• **Appropriate Negative Recline** | Ungrounded / Naive RAG:<br>• **Hallucinations:** ~40%<br>• **Answer Relevancy:** ~0.60 | • **Answer Relevancy:** ≥ 0.85<br>• **Hallucination Rate:** ≤ 5% (Adherence ≥ 0.95)<br>• **Appropriate Recline:** ≥ 90% | DeepEval / RAGAS LLM-as-a-Judge test suite + 250 Golden Evaluation queries |
+$$
+\Delta_b = \text{Accuracy}_{self,b} - \text{Accuracy}_{static,b}
+$$
 
----
+The primary performance target is that self-improving RAG answers at least one more case correctly than static RAG in Batch 3, equivalent to 12.5 percentage points for eight cases. Results from all three batches and exact case counts are reported; the project does not claim statistical significance.
 
-## Rationale for Metric Selection
+## Repeated Diagnostic Error Rate
 
-### 1. Decoupling Retrieval Quality from Generation Fidelity
+A Batch 2 or Batch 3 case is eligible when it has a predefined link to an earlier pattern on which the same condition previously made an incorrect diagnosis.
 
-A primary cause of RAG failure in production is treating output quality as a single monolithic score. If a system produces a wrong answer, the breakdown could stem from the retriever fetching irrelevant chunks (*Context Precision/Recall failure*) or the generator ignoring valid context (*Faithfulness/Adherence failure*).
+$$
+\text{Repeated Error Rate} =
+\frac{\text{Linked later cases repeating the earlier wrong diagnosis}}
+{\text{Eligible linked later cases}}
+$$
 
-* **Context Recall & Context Precision (Retriever Metrics):** Measure whether all necessary ground-truth facts were retrieved and ranked in the top-3 slots. High context recall prevents the LLM from "filling in the blanks" with parametric assumptions.
-* **Faithfulness & Context Adherence (Generator Metrics):** Measure closed-domain hallucination by verifying that every assertion in the response is strictly supported by retrieved context. Evaluating faithfulness independently ensures prompt optimization targets reasoning and grounding rather than retriever noise.
+The target is at least one fewer repeated-error case in the self-improving condition than in static RAG.
 
-### 2. Why Faithfulness Over Raw Classification Accuracy
+## Evidence Hit Rate
 
-In enterprise technical support, customer queries represent an imbalanced distribution where routine questions are frequent and complex diagnostic edge cases are rare. Standard classification accuracy can appear deceptively high if an LLM confidently answers routine questions while hallucinating on technical troubleshooting edge cases. Prioritizing **Faithfulness (≥ 0.90)** and **Context Adherence (≥ 0.95)** ensures near-zero hallucination rates, which is essential for deploying a 100% fully autonomous system without human-in-the-loop safety nets.
+$$
+\text{Evidence Hit Rate} =
+\frac{\text{Cases whose top-k retrieval contains an expected evidence ID}}
+{\text{All cases}}
+$$
 
-### 3. Measuring Diagnostic Interaction Efficiency (Turns & Repeat Errors)
+This deterministic metric indicates whether generated retrieval anchors improve access to the correct official passage.
 
-Technical support is an iterative diagnostic process. Measuring single-turn deflection alone fails to capture whether a bot engaged in exhausting, repetitive questioning.
+## Memory Acceptance and Contamination
 
-* Tracking **Average Interaction Length (≤ 4.0 turns)** directly reflects state-aware reasoning efficiency—dramatically cutting handle time compared to standard multi-turn RAG's 8.4 turns.
-* Tracking **Repeat Diagnostic Error Rate (≥ 35% reduction)** measures the efficacy of our **Closed-Loop Corrective Memory Engine**, verifying that generated corrective instructions prevent the agent from repeating identical diagnostic mistakes across independent customer sessions.
+$$
+\text{Memory Acceptance Rate} =
+\frac{\text{Candidates passing every automatic validation check}}
+{\text{All generated candidates}}
+$$
+
+The target acceptance rate is at least 80%. The report also lists rejected candidates by reason. A contamination event occurs if an accepted memory contains an invalid diagnosis label, nonexistent evidence ID, or evidence span absent from the cited passage. The target is zero detected contamination events.
+
+## RAGAS Metrics
+
+RAGAS is used for two generation-quality measures:
+
+- **Faithfulness:** whether claims in the answer are supported by retrieved context.
+- **Response Relevancy:** whether the answer addresses the support case.
+
+Mean scores are reported for each condition and batch. The guardrail target is that final-batch mean Faithfulness for self-improving RAG is no more than 0.05 below static RAG. RAGAS scores are reported with model and configuration details and are not treated as objective ground truth.
+
+## Evaluation Summary
+
+| Objective | Metric | Target |
+| :--- | :--- | :--- |
+| Demonstrate autonomous updating | Completed batch-to-update logs | Two successful updates between three batches without manual approval |
+| Improve later diagnosis | Batch 3 paired Diagnosis Accuracy | At least one more correct case than static RAG |
+| Reduce repeated mistakes | Repeated Diagnostic Error Rate | At least one fewer repeated-error case than static RAG |
+| Improve retrieval | Evidence Hit Rate | Final-batch rate higher than static RAG |
+| Control generated memory | Memory Acceptance and Contamination | Acceptance ≥ 80%; detected contamination = 0 |
+| Preserve grounding | RAGAS Faithfulness | No more than 0.05 below static RAG in Batch 3 |
+
+## Diagnostic Counts and Learning Curve
+
+The report includes:
+
+- helped, harmed, and unchanged cases for each batch;
+- generated, accepted, duplicate, and quarantined memory counts;
+- counts by retrieval-gap, reasoning-failure, and grounded-success route;
+- memory collection size after each update; and
+- a learning-curve chart of static versus self-improving accuracy across Batches 1–3.
+
+The experiment remains valid if performance stays flat or declines. Such a result identifies failure modes of autonomous memory construction rather than invalidating the study.

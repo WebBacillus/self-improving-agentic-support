@@ -1,88 +1,159 @@
 # AI Application Approach and System Development Framework
 
-## 6.1 Selected AI Task Type & Model Selection Rationale (01 & 02)
+## 6.1 AI Task and Selected Components
 
-### AI Task Type
+The AI task is structured diagnosis over synthetic multi-turn Tuya smart-camera support cases. Each frozen conversation contains two to four turns and a gold diagnosis supported by official Tuya evidence.
 
-This project falls under **Generative AI, Multi-Turn Natural Language Processing (NLP), and Agentic Decision-Making**. The system processes unstructured, ambiguous customer support inquiries, executes multi-hop reasoning, and autonomously generates grounded troubleshooting responses.
+| Component | Selection | Purpose |
+| :--- | :--- | :--- |
+| Diagnostic and memory-writing model | `gpt-4.1-mini-2025-04-14` | Produce structured diagnoses, grounded query variations, and corrective instructions |
+| Embedding model | `text-embedding-3-small` | Embed KB passages, experience memory, and case queries |
+| Vector retrieval | ChromaDB | Maintain separate official-KB and collective-memory collections locally |
+| Structured validation | JSON Schema/Pydantic | Reject malformed generated outputs |
+| RAG evaluation | RAGAS | Measure Faithfulness and Response Relevancy |
+| Deterministic evaluation | Python/pandas | Score diagnosis labels, evidence hits, repeated errors, and memory acceptance |
+| Experiment interface | Python scripts or Jupyter notebook | Run and demonstrate the three-batch loop |
 
-### Model & Infrastructure Stack
+Both experimental conditions use the same pinned model, prompt, official KB, embedding model, retrieval settings, case order, and structured output. The only experimental difference is whether accepted collective memory is available and updated between batches.
 
-1. **Cognitive Foundation LLM (Generative Reasoner):**  
-   * **Selected Model:** **GPT-4o** / **Claude 3.5 Sonnet**.  
-   * **Rationale:** Chosen for superior multi-hop reasoning, instruction-following precision, and zero-shot structured output (JSON) generation necessary for multi-turn diagnostic state tracking. Large foundation models excel as reasoning engines when decoupled from static knowledge storage.
-2. **Retrieval & Reranking Infrastructure:**  
-   * **Vector Embedding & Sparse Search:** **OpenAI `text-embedding-3-large`** / **BGE-M3** paired with **Sparse BM25 (Hybrid Search)**.  
-   * **Cross-Encoder Reranker:** **Cohere Rerank** / **Teacher-Distilled Cross-Encoder**.  
-   * **Rationale:** Pure vector search frequently misses exact part numbers or error codes. Combining dense semantic vectors with sparse BM25 keyword search elevates retrieval recall, while a cross-encoder reranker filters topically adjacent noise, reducing hallucinations by feeding dense context into the LLM.
-3. **Programmatic Prompt Optimization Engine:**  
-   * **Selected Framework:** **DSPy** (Stanford's declarative prompt compiler) utilizing **MIPROv2** (Multiprompt Instruction PRoposal Optimizer) and **GEPA** (Genetic-Pareto Reflection) optimizers.  
-   * **Rationale:** Manual prompt engineering is fragile, model-dependent, and prone to instruction bloat. DSPy treats system prompts and few-shot exemplars as learnable parameters, algorithmically re-compiling them against **RAGAS loss metrics**. Declarative optimization yields **38% higher factual consistency** and **28% shorter, token-efficient system prompts**.
+The diagnostic response contains:
 
-### Two-Tier Baseline Comparison
-
-To rigorously evaluate performance gains, the proposed system is benchmarked against two distinct baselines:
-
-* **Baseline (a) Current Enterprise Standard (Human Benchmark):** Unassisted Human Support Agents & Static Knowledge Base Search. This baseline suffers from context-switching overhead (switching applications 25 times/day) and long onboarding ramp-up times (3.2 months).
-* **Baseline (b) Naive / Standard Multi-Turn RAG:** A stateless, single-pass vector RAG pipeline with static, hand-written system prompts. Standard multi-turn RAG lacks explicit diagnostic state tracking, achieves an end-to-end task success rate of **only 41.3%**, requires an average of **8.4 turns**, and cannot learn from diagnostic failures.
-
----
-
-## 6.2 System Architecture Diagram & Data Flow (03)
-
-```text
- [Input: Customer Inquiry]
-            │
-            ▼
- [Processing: Turn-by-Turn Intent Classification & Multi-Hop Query Decomposition]
-            │
-            ▼
- [Model / Engine Layer]
-   ├── (A) State-Aware Diagnostic Planner (DQA / RAggG Root-Cause Clusters)
-   ├── (B) Hybrid Retrieval (Dense Vector Embeddings + Sparse BM25 + Reranker)
-   └── (C) LLM Response Synthesizer & Guardrail Verification (Confidence Gate)
-            │
-            ▼
- [Output: Grounded Answer with Inline Citations] ──► [User Interface]
-            │
-            ▼
- [100% Autonomous Closed-Loop Self-Improvement Engine]
-   ├── [Success (CSAT ≥ 4/5)] ──► Auto Synthetic Q&A Ingestion (Simple, Compound, Conditional)
-   └── [Failure / Low Confidence] ──► Self-Reflection ──► Corrective Memory & DSPy Compilation (MIPROv2/GEPA)
+```json
+{
+  "diagnosis_id": "MOTION_DETECTION_DISABLED",
+  "evidence_ids": ["kb-camera-04"],
+  "brief_reason": "Event recording is selected, but motion detection is disabled."
+}
 ```
 
-### End-to-End Data Flow Path
-
-1. **Input Stage:** The customer submits a multi-turn, unstructured troubleshooting inquiry via the chat interface.
-2. **Pre-Processing Stage:**  
-   * **Intent Classification:** Classifies the query every turn into *Answerable* (KB search), *Actionable* (API call), or *Escalation*.
-   * **Conversational Query Rewriting (CQR) & Decomposition:** Converts vague follow-ups (e.g., *"it's still broken"*) into standalone, search-optimized sub-queries using dialogue history and current diagnostic context.
-3. **Model & Engine Execution Layer:**  
-   * **Diagnostic State Update (DQA / RAggG):** Aggregates retrieved historical tickets into root-cause clusters and recomputes hypothesis weights ($h_k$).
-   * **Hybrid Retrieval & Reranking:** Searches dense vector stores and sparse BM25 indices simultaneously. The cross-encoder reorders candidates, selecting the top 3–5 dense chunks.
-   * **Grounded Generation & Guardrail Verification:** The LLM generates a response strictly conditioned on retrieved context. An output guardrail verifies **Context Adherence** and confidence scores before returning the output.
-4. **Output Stage:** The system delivers a grounded answer containing inline citations to official KB articles.
-5. **100% Autonomous Closed-Loop Feedback Engine:**  
-   * **Synthetic Q&A Generation (On Success):** Upon session resolution, the system extracts the solution and synthesizes simple, compound, and conditional Q&A pairs to enrich the knowledge base for zero-shot deflection.
-   * **Corrective Memory Injection (On Failure):** If an interaction hits low confidence or fails, an automated self-reflection pass generates a *corrective instruction* (e.g., *"When error X is present under condition Y, do not assume Z"*), indexing it into vector memory.
-   * **DSPy Prompt Compilation:** Accumulated execution traces are evaluated using **RAGAS metrics** (Faithfulness, Answer Relevancy, Context Recall). The **MIPROv2 / GEPA optimizers** algorithmically re-compile prompt signatures to continuously eliminate recurring errors.
-
----
-
-## 6.3 Development Methodology & Lifecycle Framework (04)
-
-The project follows the **CRISP-ML(Q)** (Cross-Industry Standard Process for Machine Learning with Quality Assurance) framework, executed across **six one-week Agile sprints from October 3 to November 14, 2026**, aligned with the work plan in Section 10:
+## 6.2 End-to-End Architecture
 
 ```text
-[Week 1: Data & Setup] → [Week 2: Diagnostic RAG] → [Week 3: Closed-Loop Memory]
-                                                           │
-                                                           ▼
-[Week 6: Report & Demo] ← [Week 5: Benchmarking] ← [Week 4: DSPy & Guardrails]
+                         ┌──────────────── Static RAG ────────────────┐
+[Frozen case batch] ────►│ Official KB retrieval → Diagnosis → Score │
+                         └─────────────────────────────────────────────┘
+                                   same cases and order
+                         ┌──────────── Self-Improving RAG ────────────┐
+[Frozen case batch] ────►│ KB + collective memory → Diagnosis → Score│
+                         └──────────────────────┬──────────────────────┘
+                                                ▼
+                                    [Automatic Feedback Router]
+                                      ├─ grounded success/retrieval gap
+                                      │       → Q&A/query anchors
+                                      ├─ evidence hit + wrong diagnosis
+                                      │       → corrective instruction
+                                      └─ unsupported/invalid
+                                              → quarantine
+                                                ▼
+                                     [Automatic Memory Validator]
+                                                ▼
+                               [Collective Experience Memory Update]
+                                                ▼
+                                     available to next batch only
 ```
 
-* **Week 1 (October 3–10): Environment Setup & Data Ingestion.** Set up the development stack, redact PII, ingest enterprise documentation, establish chunking boundaries, partition the data, and curate the 150-scenario benchmark.
-* **Week 2 (October 10–17): Core Diagnostic RAG Engine.** Configure hybrid search with BM25 and cross-encoder reranking, implement conversational query rewriting and persistent diagnostic state tracking ($h_k$), and run baseline replay evaluations.
-* **Week 3 (October 17–24): Closed-Loop Corrective Memory & Synthetic Q&A.** Develop automated post-session self-reflection, corrective instruction indexing, and synthetic multi-perspective Q&A extraction.
-* **Week 4 (October 24–31): DSPy Optimization & Guardrails.** Connect RAGAS metrics to MIPROv2 and GEPA, compile prompts, and implement confidence-gated rejection and output adherence checks. Include the three-day compilation buffer specified in the work plan.
-* **Week 5 (October 31–November 7): Replay Benchmarking & Evaluation.** Evaluate all 150 IT support scenarios, measure objective targets, stress-test the system, and validate fairness across query complexity tiers.
-* **Week 6 (November 7–14): Results Synthesis, Final Report & Demonstration.** Consolidate findings, finalize the project report and repository, and prepare the final system demonstration by **November 14, 2026**.
+## 6.3 Synthetic Conversation Generation
+
+Each case begins with a researcher-defined scenario card grounded in official Tuya documentation. The card contains a gold `diagnosis_id`, allowed facts, distractors, `expected_evidence_ids`, and an exact `gold_evidence_span`. Two isolated AI roles generate the dialogue:
+
+1. **Customer Simulator:** knows the hidden scenario and reveals only allowed facts in natural customer language.
+2. **Support Interviewer:** sees only the conversation and asks one neutral diagnostic question per turn; it cannot see the answer or propose a diagnosis.
+
+The transcript is reviewed against the scenario card and frozen before any experiment begins. Neither simulator receives collective memory.
+
+## 6.4 Experimental Conditions and Sequential Protocol
+
+Twenty-four cases are frozen into three batches of eight. Later batches contain new wording and surface details but predefined links to selected diagnostic patterns from earlier batches.
+
+### Condition A: Static RAG
+
+- Processes Batch 1, Batch 2, and Batch 3 using only the fixed official KB.
+- Never writes or retrieves experience memory.
+
+### Condition B: Self-Improving RAG
+
+- Starts Batch 1 with the same official KB and an empty experience-memory collection.
+- After a batch is fully scored, routes each interaction and generates candidate memory automatically.
+- Makes accepted items available only to the next batch; it never rescores the batch that created them.
+
+This preserves temporal ordering:
+
+```text
+Batch 1 → Update 1 → Batch 2 → Update 2 → Batch 3 → Final analysis
+```
+
+## 6.5 Automated Evaluation and Feedback Routing
+
+The router uses three signal groups:
+
+1. **Task outcome:** exact match between predicted and gold `diagnosis_id`.
+2. **Retrieval outcome:** whether the retrieved top-k passages include an `expected_evidence_id`.
+3. **RAGAS quality:** Faithfulness and Response Relevancy for the final answer.
+
+RAGAS is not the sole source of truth. Gold labels and evidence identifiers determine correctness and retrieval outcome; RAGAS supplies secondary quality information.
+
+| Observed Outcome | Route | Improvement Action |
+| :--- | :--- | :--- |
+| Correct diagnosis, evidence hit, and Faithfulness ≥ 0.80 | Grounded success | Generate two or three query variations linked to the same official answer/evidence |
+| Wrong diagnosis and expected evidence missing | Retrieval gap | Generate grounded query variations that bridge the case wording to the correct KB passage |
+| Wrong diagnosis although expected evidence was retrieved | Reasoning failure | Generate a structured corrective instruction |
+| Invalid output, unsupported evidence, or failed validation | Unsafe candidate | Quarantine; do not update memory |
+
+## 6.6 Collective Experience Memory
+
+### Retrieval-Memory Item
+
+```json
+{
+  "memory_type": "retrieval_anchor",
+  "query_variations": [
+    "กล้องแจ้งเตือนแต่ไม่มีคลิปย้อนหลัง",
+    "มี motion notification แต่ไม่พบ event recording"
+  ],
+  "diagnosis_id": "MOTION_DETECTION_DISABLED",
+  "evidence_ids": ["kb-camera-04"],
+  "evidence_span": "...exact text from the supplied KB passage..."
+}
+```
+
+### Corrective-Memory Item
+
+```json
+{
+  "memory_type": "corrective_instruction",
+  "applicability_conditions": ["event recording is selected", "no event video exists"],
+  "misleading_cue": "missing video may appear to indicate SD-card failure",
+  "incorrect_diagnosis": "SD_CARD_FORMAT_OR_FAILURE",
+  "preferred_diagnosis": "MOTION_DETECTION_DISABLED",
+  "corrective_rule": "Check motion detection before attributing missing event video to the SD card.",
+  "evidence_ids": ["kb-camera-04"],
+  "evidence_span": "...exact text from the supplied KB passage..."
+}
+```
+
+Synthetic answers are not allowed to become independent facts. Every retrieval anchor points to an existing official passage, and every corrective rule must use a supplied evidence span.
+
+## 6.7 Automatic Memory Validation
+
+A candidate is accepted only if all checks pass:
+
+1. JSON schema and required fields are valid.
+2. Diagnosis labels belong to the frozen label set.
+3. Every `evidence_id` exists in the supplied official KB context.
+4. `evidence_span` exactly occurs in that KB passage.
+5. Query variations do not contain a conflicting diagnosis.
+6. A similarity check does not flag the candidate as a near-duplicate of an existing item.
+
+Rejected items and reasons are written to a quarantine log. No human approves individual items during the loop. The researcher may inspect logs after the complete experiment but may not edit memory and rerun selected batches.
+
+## 6.8 Experimental Controls
+
+- Freeze all scenarios, batches, prompts, thresholds, and labels before Batch 1.
+- Use identical model and retrieval settings for both conditions.
+- Update memory only between batches and only in the self-improving condition.
+- Save raw outputs, retrieved IDs, RAGAS inputs and scores, generated candidates, validator decisions, token usage, and configuration values.
+- Do not tune thresholds or prompts after viewing Batch 2 or Batch 3 results.
+
+## 6.9 Development Process
+
+The project follows a reduced CRISP-DM-style process: define the protocol, prepare the frozen KB and cases, implement static RAG, implement the autonomous memory loop, run the sequential comparison once, and report positive, negative, and neutral outcomes.

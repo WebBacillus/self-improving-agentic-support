@@ -1,75 +1,99 @@
 # Work Plan, Expected Outcomes, and References
 
-## Methodology (Process Flow)
+## Work Plan: October 3–November 14, 2026
 
-$$\text{Deconstruct into Activities} \rightarrow \text{Estimate Time per Task} \rightarrow \text{Sequence \& Identify Parallel Tasks} \rightarrow \text{Define Deliverables (Milestones)}$$
+The project is limited to approximately five hours per week for six weeks. Planned work uses 27 hours, with 3 hours reserved for delays and rework.
 
----
+The implementation runs on the researcher's personal computer with an existing OpenAI API key. API expenditure is capped at **USD 20**:
 
-## Work Plan Table (October 3, 2026 – November 14, 2026)
+| Cost Area | Cap |
+| :--- | ---: |
+| Synthetic dialogue generation | USD 4 |
+| Development and debugging | USD 4 |
+| Three-batch diagnosis and memory generation | USD 5 |
+| RAGAS evaluation | USD 4 |
+| Reserve | USD 3 |
 
-| Activity | Timeline / Week | Date Range | Concrete Deliverable & Milestones |
-| :--- | :--- | :--- | :--- |
-| **Phase 1: Environment Setup & Data Ingestion**<br>• Setup DSPy, RAGAS, pgvector, and LLM API stack.<br>• Clean, redact PII, and ingest enterprise KB articles (~1,000) & DQA IT support logs.<br>• Partition dataset (70/15/15 temporal split). | **Week 1** | Oct 3 – Oct 10 | Cleaned & Partitioned Enterprise Corpus + Baseline Development Environment **(Milestone 1)** |
-| **Phase 2: Core Diagnostic RAG Engine (DQA / RAggG)**<br>• Build Hybrid Search (Dense vector + Sparse BM25 + Cross-Encoder reranker).<br>• Implement Conversational Query Rewriting (CQR).<br>• Build persistent diagnostic state tracking ($h_k$) & RAggG root-cause clustering. | **Week 2** | Oct 10 – Oct 17 | Functional Multi-Turn Diagnostic RAG Engine & Initial Baseline Replay Evaluation Results |
-| **Phase 3: Closed-Loop Corrective Memory & Synthetic Q&A**<br>• Build post-session self-reflection pass for failed/low-confidence sessions.<br>• Index candidate *corrective instructions* into vector memory.<br>• Implement automated multi-perspective Q&A extraction (simple, compound, conditional). | **Week 3** | Oct 17 – Oct 24 | Working Closed-Loop Self-Improvement Engine & Synthetic KB Enrichment Pipeline **(Milestone 2)** |
-| **Phase 4: DSPy Declarative Prompt Optimization & Guardrails**<br>• Connect RAGAS loss metrics (Faithfulness, Relevancy, Recall) to DSPy compilers.<br>• Execute MIPROv2 & GEPA evolutionary prompt optimization runs.<br>• Deploy confidence-gated negative rejection & output adherence guardrails. | **Week 4** | Oct 24 – Oct 31 | Programmatically Compiled DSPy System Prompts & Autonomous Safety Guardrail Suite |
-| **Phase 5: Replay Benchmarking, Stress Testing & Evaluation**<br>• Run end-to-end replay evaluation across 150 IT support scenarios.<br>• Measure repeat error reduction (≥ 35%), turn efficiency (≤ 4.0 turns), zero-shot deflection (≥ 50%), and hallucination rates (≤ 5%).<br>• Validate sub-group fairness across query complexity tiers. | **Week 5** | Oct 31 – Nov 7 | Comprehensive Benchmark Evaluation Report & Validated Metric Suite **(Milestone 3)** |
-| **Phase 6: Results Synthesis, Final Report & Demonstration**<br>• Synthesize experimental findings and draft comparison matrices.<br>• Finalize project report, clean codebase repository, and prepare system demonstration package. | **Week 6** | Nov 7 – Nov 14 | **Final Deliverable:** Final Project Report, Open-Source Code Repository, and Live System Demonstration **(Milestone 4)** |
+Usage is logged after each phase. If the cap is at risk, pilot calls are reduced before the frozen sequential comparison is changed.
 
----
+| Week | Date Range | Work Package | Work | Reserve | Deliverable |
+| :--- | :--- | :--- | ---: | ---: | :--- |
+| 1 | Oct 3–10 | Build the attributed Tuya camera KB; freeze labels, batch protocol, routes, schemas, thresholds, and metrics | 4.5 h | 0.5 h | Frozen experimental protocol and KB |
+| 2 | Oct 10–17 | Generate and manually validate 24 conversations; assign three batches and predefined cross-batch pattern links | 4.5 h | 0.5 h | Frozen dataset **(Milestone 1)** |
+| 3 | Oct 17–24 | Implement static RAG, structured diagnosis, deterministic scoring, and selected RAGAS metrics | 4.5 h | 0.5 h | Static end-to-end run on pilot cases |
+| 4 | Oct 24–31 | Implement feedback router, grounded Q&A generation, corrective writer, validator, quarantine, and memory retrieval | 4.5 h | 0.5 h | Working autonomous loop **(Milestone 2)** |
+| 5 | Oct 31–Nov 7 | Freeze code and run both conditions through the three sequential batches once | 4.5 h | 0.5 h | Results, memory audit log, and learning curve **(Milestone 3)** |
+| 6 | Nov 7–14 | Analyze helped/harmed cases, document limitations, and prepare report and offline demo | 4.5 h | 0.5 h | Final report and demonstration **(Milestone 4)** |
 
-## Targeted Buffer Time Allocation
+## Six-Week Gantt View
 
-* **Buffer Allocation (3 Days in Week 4):** A dedicated 3-day execution buffer is allocated during **Week 4 (DSPy Prompt Optimization & Compilation)**. Prompt compilation using evolutionary algorithms (GEPA/MIPROv2) over multi-turn execution traces represents the highest computational and iteration risk phase.
+| Activity | W1 | W2 | W3 | W4 | W5 | W6 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Protocol and KB | ● |  |  |  |  |  |
+| Dataset and batch design | ● | ● |  |  |  |  |
+| Static RAG and RAGAS |  |  | ● |  |  |  |
+| Autonomous memory loop |  |  |  | ● |  |  |
+| Frozen sequential experiment |  |  |  |  | ● |  |
+| Analysis, report, and demo |  |  |  |  | ● | ● |
+| Reserved recovery time | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ |
 
----
+## Priority Order and Stop Rules
 
-## Risk-Adjusted Contingency Plan
+1. Valid frozen KB, cases, and temporal links.
+2. Working static RAG and deterministic diagnosis scoring.
+3. Automatic corrective-memory route and validation.
+4. Grounded Q&A/query-anchor route.
+5. RAGAS Faithfulness and Response Relevancy.
+6. Qualitative analysis and presentation polish.
 
-| Potential Risk / Bottleneck | Likelihood & Impact | Actionable Contingency Plan |
-| :--- | :--- | :--- |
-| **DSPy Optimization Convergence Latency / API Rate Limits** | Medium Likelihood / High Impact | If MIPROv2/GEPA optimization runs hit API rate limits or require excessive rollouts, fall back to **BootstrapFewShotWithRandomSearch** (a faster, lower-cost compiler) on a subset of validation traces to guarantee prompt compilation within schedule. |
-| **Low Quality in Synthetic Q&A Generation** | Low Likelihood / Medium Impact | If auto-extracted Q&A pairs fail RAGAS Faithfulness gates (<0.85), apply strict strict-schema JSON validation and enforce a two-stage filter pass before indexing synthetic vectors into the production store. |
-| **Retrieval Over-Rejection (Excessive Negative Recline)** | Medium Likelihood / Medium Impact | If confidence-gated negative rejection causes valid queries to be prematurely declined (>10%), dynamically adjust the Cross-Encoder score cutoff from 0.60 down to 0.50 and re-calibrate via validation set grid search. |
+If implementation overruns, reduce generated query variations from three to two and run only RAGAS Faithfulness before removing any temporal control or validator. Do not add another model, retrieval framework, UI, prompt optimizer, or live feedback source.
 
----
+## Contingency Plan
 
-## Expected Outcomes
+| Risk | Response |
+| :--- | :--- |
+| Synthetic cases are repetitive or unsupported | Reject and regenerate them before the experiment; never modify batches after Batch 1 begins |
+| Batch 1 produces too few useful signals | Use the predefined challenging scenarios and report the observed route counts without post-hoc case replacement |
+| Validator rejects most generated memory | Report the low acceptance result; do not relax thresholds after seeing later-batch performance |
+| RAGAS cost or runtime is higher than expected | Retain Faithfulness for all cases and limit Response Relevancy before changing core task metrics |
+| Structured generation fails | Retry once with the identical input; quarantine persistent failures |
+| Vector-store setup consumes excess time | Use local ChromaDB similarity search without reranking |
+| Autonomous memory harms performance | Preserve and analyze the negative result rather than tuning after the later batches |
 
-The expected achievements of this project are categorized into direct tangible deliverables (**Output**), immediate operational performance improvements (**Outcome**), and long-term enterprise benefits (**Impact**):
+## Expected Outputs
 
-* **Output (Direct Deliverables):**
-  1. **Functional Prototype System:** A 100% autonomous, closed-loop Agentic RAG engine featuring multi-turn Diagnostic Question Answering (DQA), Conversational Query Rewriting (CQR), and confidence-gated negative rejection.
-  2. **Automated Corrective Memory & Synthetic Ingestion Pipelines:** Modules that automatically generate corrective instructions from failed traces and extract multi-perspective Q&A pairs (simple, compound, conditional) from resolved sessions.
-  3. **Compiled DSPy Prompt Artifacts:** Programmatically compiled system prompts and few-shot exemplars optimized via MIPROv2 and GEPA evolutionary algorithms.
-  4. **Benchmark Evaluation Suite & Curated Datasets:** The 150-scenario enterprise IT support replay benchmark, 250 golden evaluation query-triples, and comprehensive RAGAS execution trace reports.
-  5. **Project Documentation & Repository:** Complete technical report, architectural blueprints, PII compliance documentation, and a fully documented, open-source Python 3.12 codebase repository.
+1. A small attributed Tuya smart-camera KB and a frozen 24-case, three-batch synthetic dataset.
+2. Static and self-improving diagnostic RAG conditions.
+3. An autonomous feedback router with grounded Q&A generation and corrective-memory generation.
+4. An automatic validator, quarantine log, and auditable collective experience-memory collection.
+5. A reproducible evaluation containing Diagnosis Accuracy, Repeated Error Rate, Evidence Hit Rate, memory metrics, and selected RAGAS scores.
+6. A learning-curve chart and helped/harmed case analysis.
+7. A proposal/report and offline demonstration; implementation code is retained locally but is not a separate required submission artifact.
 
-* **Outcome (Direct Results & Behavioral Changes):**
-  1. **Significant Reduction in Repeat Errors:** A **≥ 35% reduction in repeated diagnostic failure rates** across successive evaluation runs without human intervention.
-  2. **Dramatically Improved Interaction Efficiency:** A reduction in average interaction length from **8.4 turns down to ≤ 4.0 turns per session**, cutting customer handle time by over 50%.
-  3. **High Zero-Shot Query Deflection:** A **≥ 50% zero-shot deflection rate** on unhandled customer inquiries driven by synthetic knowledge base enrichment.
-  4. **Near-Zero Factual Hallucinations:** Maintenance of a factual **Faithfulness score of ≥ 0.90** and capping closed-domain hallucinations at **≤ 5%** through strict context adherence checks.
-  5. **Token & Latency Efficiency:** A **≥ 25% contraction in prompt token length** achieved through symbolic DSPy prompt compilation, directly lowering LLM inference costs.
+## Expected Outcome
 
-* **Impact (Long-Term Effects):**
-  1. **Elimination of the "Fine-Tuning Tax":** Demonstrates that enterprise support systems can dynamically adapt to continuous knowledge drift and new product versions without expensive model fine-tuning or full pre-training.
-  2. **Enterprise Scalability Across Departments:** Establishes a domain-agnostic, self-improving RAG architecture that can be seamlessly scaled to HR helpdesks, billing operations, and technical product lines.
-  3. **Enhanced Customer Trust & Brand Value:** Eliminates "confident garbage" and contradictory support answers, mitigating customer churn and safeguarding enterprise revenue streams.
+The project will demonstrate a complete offline self-improvement cycle and determine whether automatically accumulated experience memory improves later unseen batches, remains neutral, or introduces harmful feedback. A flat or negative result remains valid because it reveals limitations of autonomous memory construction.
 
----
+## Expected Impact
+
+The project will provide preliminary evidence about whether feedback-driven collective memory merits further investigation for smart-camera support RAG. It does not claim production readiness, autonomous customer resolution, cost savings, or statistical generalizability.
 
 ## References (APA 7th Edition)
 
-1. Kapoor, V., Dundua, M., Ahuja, S., Kordjazi, N., Yortucboylu, E., Padala, V., Ho, D., Whitted, J., & Steinert, R. (2025). *DQA: Diagnostic Question Answering for IT Support*. arXiv preprint arXiv:2501.XXXXX.
-2. Gersic, T. (2025). *Closing the loop on RAG: Building a customer-support agent that gets smarter every day*. Enterprise AI Technical Reports.
-3. Relevance AI. (2025). *Agentic RAG for customer support: Building self-improving support systems*. Relevance AI Engineering Blog.
-4. Es, S., James, J., Espinosa-Anke, L., & Schockaert, S. (2023). RAGAS: Automated evaluation of retrieval augmented generation. *Proceedings of the 18th Conference of the European Chapter of the Association for Computational Linguistics (EACL 2024)*, 150–158.
-5. Splunk AI Research. (2026). *How to reduce hallucinations in RAG applications*. Splunk Engineering Insights.
-6. Future AGI. (2026). *DSPy optimizers explained in 2026: BootstrapFewShot, MIPROv2, COPRO, and GEPA*. Future AGI Technical Guides.
-7. Liu, H., Cao, L., & Li, Y. (2026). *RAG or learning? Understanding the limits of LLM adaptation under continuous knowledge drift in the real world*. arXiv preprint arXiv:2604.05096.
-8. Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., Küttler, H., Lewis, M., Yih, W., Rocktäschel, T., Riedel, S., & Kiela, D. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. *Advances in Neural Information Processing Systems (NeurIPS 33)*, 9459–9474.
-9. Confident AI. (2025). *RAG evaluation metrics: Assessing answer relevancy, faithfulness, contextual relevancy, and more*. DeepEval Documentation.
-10. Khattab, O., Santhanam, K., Li, X. L., Hall, D., Potts, C., & Zaharia, M. (2022). *Demonstrate-Search-Predict: Composing retrieval and language models for knowledge-intensive NLP*. arXiv preprint arXiv:2212.14024.
-11. Personal Data Protection Act, B.E. 2562. (2019). *Royal Thai Government Gazette*.
+1. Asai, A., Wu, Z., Wang, Y., Sil, A., & Hajishirzi, H. (2024). Self-RAG: Learning to retrieve, generate, and critique through self-reflection. *International Conference on Learning Representations*. https://openreview.net/forum?id=hSyW5go0v8
+2. Chroma. (n.d.). *Chroma documentation*. https://docs.trychroma.com/
+3. Es, S., James, J., Espinosa-Anke, L., & Schockaert, S. (2024). RAGAs: Automated evaluation of retrieval augmented generation. *Proceedings of the 18th Conference of the European Chapter of the Association for Computational Linguistics: System Demonstrations*, 150–158. https://doi.org/10.18653/v1/2024.eacl-demo.16
+4. Grand View Research. (2026). *Thailand smart home market size & outlook, 2026–2033*. https://www.grandviewresearch.com/horizon/outlook/smart-home-market/thailand
+5. Kamoi, R., Zhang, Y., Zhang, N., Han, J., & Zhang, R. (2024). When can LLMs actually correct their own mistakes? A critical survey of self-correction of LLMs. *Transactions of the Association for Computational Linguistics, 12*, 1417–1440. https://doi.org/10.1162/tacl_a_00713
+6. Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., Küttler, H., Lewis, M., Yih, W., Rocktäschel, T., Riedel, S., & Kiela, D. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. *Advances in Neural Information Processing Systems, 33*, 9459–9474. https://arxiv.org/abs/2005.11401
+7. Nogueira, R., Yang, W., Lin, J., & Cho, K. (2019). Document expansion by query prediction. *arXiv*. https://arxiv.org/abs/1904.08375
+8. OpenAI. (n.d.). *API documentation*. https://platform.openai.com/docs/
+9. Shinn, N., Cassano, F., Gopinath, A., Narasimhan, K., & Yao, S. (2023). Reflexion: Language agents with verbal reinforcement learning. *Advances in Neural Information Processing Systems, 36*. https://doi.org/10.52202/075280-0377
+10. Tuya. (2023, April 17). *The device has never recorded any cloud storage events?* Tuya Support. https://support.tuya.com/en/security/_detail/Kcibzrzdf8un5
+11. Tuya. (2024a, October 18). *The camera cannot use the motion detection function/playback function/recording function/upload video to cloud storage and SD card?* Tuya Support. https://support.tuya.com/en/help/_detail/K9hw4cw2tlqu8
+12. Tuya. (2024b, August 6). *What should I do if there is no data in the video recording of the device?* Tuya Support. https://support.tuya.com/en/help/_detail/Kd0x8ulfpgqpa
+13. Tuya. (2024c, August 6). *The camera cannot record or view real-time video and playback?* Tuya Support. https://support.tuya.com/en/help/_detail/K9hw4cytgledx
+14. Tuya. (2025, August 12). *How can I enable notification pushing for the camera?* Tuya Support. https://support.tuya.com/en/help/_detail/K947j89st5zjv
+15. Tuya. (2026a, May 12). *What should I do if the smart camera goes offline?* Tuya Support. https://support.tuya.com/en/help/_detail/K9hw4ev2789ai
+16. Zhao, A., Huang, D., Xu, Q., Lin, M., Liu, Y.-J., & Huang, G. (2024). ExpeL: LLM agents are experiential learners. *Proceedings of the AAAI Conference on Artificial Intelligence, 38*(17), 19632–19642. https://doi.org/10.1609/aaai.v38i17.29936
+17. Zhong, W., Guo, L., Gao, Q., Ye, H., & Wang, Y. (2023). MemoryBank: Enhancing large language models with long-term memory. *arXiv*. https://arxiv.org/abs/2305.10250

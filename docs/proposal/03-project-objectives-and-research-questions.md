@@ -2,47 +2,41 @@
 
 ## Project Objectives (วัตถุประสงค์ของโครงการ)
 
-All objectives begin with action verbs and follow the **SMART** criteria (Specific, Measurable, Achievable, Relevant, Time-bound):
+1. **To develop** an autonomous feedback loop that evaluates each completed batch, routes outcomes to grounded Q&A generation or corrective-memory generation, validates the new items, and makes accepted collective memory available to the next batch by November 7, 2026.
+2. **To evaluate** the grounding and acceptance of automatically generated memory using deterministic validation logs and selected RAGAS metrics.
+3. **To compare** self-improving RAG with static RAG on the same 24 frozen Tuya smart-camera cases arranged into three sequential unseen batches by November 14, 2026.
 
-* **Objective 1 (Engine Development & Corrective Memory):**  
-  **To develop** a closed-loop corrective memory engine for 100% autonomous technical support that extracts corrective instructions from low-confidence/failed sessions, achieving a **≥ 35% reduction in repeated diagnostic failure rates** and reducing average interaction length to **≤ 4.0 turns per session** on a 150-scenario enterprise IT support benchmark by **November 14, 2026 (project completion)**.
+The numerical values are performance targets, not guaranteed outcomes. The research question is still answered if the treatment does not meet them.
 
-* **Objective 2 (Synthetic Knowledge Ingestion & Deflection):**  
-  **To develop** an automated synthetic Q&A generation pipeline that parses resolved support transcripts into multi-perspective Q&A pairs (simple, compound, conditional), expanding knowledge base coverage to achieve a **zero-shot ticket deflection rate of ≥ 50%** and a **Context Recall of ≥ 0.85** on unhandled customer inquiries by **November 14, 2026 (project completion)**.
+## Research Question (คำถามวิจัย)
 
-* **Objective 3 (Declarative Prompt Optimization):**  
-  **To compare** programmatic prompt compilation using DSPy optimizers (MIPROv2 and GEPA) against static hand-crafted system prompts, demonstrating a **≥ 25% reduction in system prompt token length** while increasing factual **Faithfulness to ≥ 0.90** across continuous execution traces by **November 14, 2026 (project completion)**.
+> **RQ1:** Can an autonomous feedback loop convert evaluated support interactions into grounded collective experience memory without human approval during the loop?
 
-* **Objective 4 (Autonomous Evaluation & Guardrails):**  
-  **To evaluate** an end-to-end Evaluation-Driven Development (EDD) framework incorporating RAGAS automated metrics and confidence-gated negative rejection, maintaining an **Answer Relevancy score of ≥ 0.85** and capping **factual hallucinations at ≤ 5%** in a 100% autonomous deployment mode by **November 14, 2026 (project completion)**.
+> **RQ2:** Does memory accumulated after each batch improve diagnostic performance on successive unseen Tuya smart-camera cases compared with an otherwise identical static RAG system?
 
----
+## Working Hypothesis
 
-## Research Questions (คำถามวิจัย)
+The automated validators will accept most grounded memory candidates, and the self-improving condition will show a positive paired performance trend across batches while the static condition does not receive memory updates.
 
-Each research question directly corresponds to an objective and is designed to be answered through experimental evaluation:
+## Experimental Variables
 
-* **RQ1 (Corrective Memory & Error Prevention):**  
-  *Does indexing LLM-generated corrective instructions into vector memory significantly reduce the rate of repeated diagnostic errors and average system interaction turns compared to standard multi-turn RAG?*
+| Variable Type | Definition |
+| :--- | :--- |
+| Independent variable | Memory policy: static KB only versus automatically updated collective experience memory |
+| Process variables | Feedback route, generated memory type, validator decision, duplicate flag, and memory size by batch |
+| Primary dependent variable | Paired Diagnosis Accuracy by batch |
+| Secondary dependent variables | Repeated Diagnostic Error Rate, Evidence Hit Rate, Memory Acceptance Rate, and selected RAGAS scores |
+| Controlled variables | Language model and pinned version, initial prompt, knowledge base, embedding model, retrieval settings, test cases, output schema, and run procedure |
 
-* **RQ2 (Synthetic Knowledge Base Enrichment):**  
-  *How effectively does automated multi-perspective synthetic Q&A generation (simple, compound, conditional) from resolved transcripts improve context recall and zero-shot query deflection on unhandled customer inquiries?*
+## Objective, Question, and Metric Mapping
 
-* **RQ3 (Declarative Prompt Optimization Efficiency):**  
-  *How do reflective evolutionary prompt compilers (DSPy MIPROv2 / GEPA) compare against static hand-crafted prompts in terms of prompt token efficiency, factual faithfulness, and resilience to prompt drift?*
+| Objective | Research Question Link | Metric or Completion Evidence | Target |
+| :--- | :--- | :--- | :--- |
+| Objective 1: Build the autonomous loop | Answers RQ1 | All three batches complete with routing, generation, validation, and update logs | End-to-end loop runs without manual approval between batches |
+| Objective 2: Evaluate generated memory and answer grounding | Answers RQ1 | Memory Acceptance Rate and RAGAS Faithfulness | At least 80% accepted; final-batch faithfulness no more than 0.05 below static RAG |
+| Objective 3: Evaluate learning | Answers RQ2 | Paired Diagnosis Accuracy by batch | Self-improving RAG exceeds static RAG in the final batch |
+| Objective 3: Measure repeated errors | Answers RQ2 | Repeated Diagnostic Error Rate | At least one fewer repeated-error case than static RAG among eligible linked cases |
 
-* **RQ4 (Autonomous Guardrails & Hallucination Mitigation):**  
-  *Can an automated evaluation-driven guardrail framework with confidence-gated negative rejection maintain answer relevancy while capping hallucinations below 5% in a zero-human deployment?*
+## Operational Definition of a Repeated Error
 
----
-
-## Mapping Matrix: Objectives, Research Questions, and Metrics (Item 08)
-
-This matrix maps every objective and research question directly to measurable experimental metrics, target thresholds, and evaluation tools:
-
-| Objective # & Focus | Corresponding Research Question | Measurable Metric / Target (Item 08) | Evaluation Tool / Method | Reference Baseline |
-| :--- | :--- | :--- | :--- | :--- |
-| **Objective 1:**<br>Corrective Memory Engine | **RQ1:** Corrective memory impact on repeat errors & turns | • **Repeat Diagnostic Error Rate:** ≥ 35% reduction<br>• **Average Interaction Length:** ≤ 4.0 turns/session<br>• **Diagnosis Success Rate:** ≥ 75% | Replay-based evaluation on 150 enterprise IT support scenarios | Baseline multi-turn RAG (41.3% success, 8.4 turns) |
-| **Objective 2:**<br>Synthetic Knowledge Ingestion | **RQ2:** Synthetic Q&A effect on recall & deflection | • **Zero-Shot Deflection Rate:** ≥ 50%<br>• **Context Recall (RAGAS):** ≥ 0.85<br>• **First-Contact Resolution (FCR):** ≥ 60% | RAGAS automated evaluator & historical ticket log simulation | Content-only retrieval without synthetic Q&A |
-| **Objective 3:**<br>DSPy Prompt Optimization | **RQ3:** MIPROv2/GEPA vs. static hand-crafted prompts | • **Faithfulness (RAGAS):** ≥ 0.90<br>• **Prompt Token Reduction:** ≥ 25% shorter prompts<br>• **Factual Consistency Gain:** ≥ 30% | DSPy compiler benchmarking (BootstrapFewShot vs. MIPROv2 vs. GEPA) | Hand-written system prompts |
-| **Objective 4:**<br>Autonomous Guardrails & EDD | **RQ4:** EDD guardrail impact on hallucinations | • **Answer Relevancy (RAGAS):** ≥ 0.85<br>• **Hallucination Rate:** ≤ 5% (Context Adherence ≥ 0.95)<br>• **Appropriate Negative Recline:** ≥ 90% | DeepEval / RAGAS LLM-as-a-Judge & hallucination test suite | Ungrounded LLM / naive RAG without confidence gates |
+A case in Batch 2 or Batch 3 can be linked in advance to an earlier case through `pattern_id` and `source_case_id`. A repeated diagnostic error occurs when the system predicts the same incorrect `diagnosis_id` previously observed for that linked pattern. Memory created from a batch becomes available only after that batch is complete and may never be used to rescore the same batch.

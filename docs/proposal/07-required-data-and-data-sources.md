@@ -1,78 +1,93 @@
 # Required Data and Data Sources
 
-A production-grade Retrieval-Augmented Generation (RAG) system relies heavily on the quality, freshness, and governance of its underlying data corpus. "Data will be sourced later" is a primary cause of RAG failure in production. This section defines the exact data types, volume estimates, collection methods, splitting ratios, and quality control pipelines required to power our 100% autonomous, self-improving support agent.
+## Data Requirements
 
----
+| Data Component | Planned Size | Purpose |
+| :--- | :---: | :--- |
+| Official source pages | 4–6 Tuya Support Center or Developer Platform pages | Authoritative basis for KB evidence and gold diagnoses |
+| Official KB entries | 10–20 short attributed passages | Fixed factual corpus shared by both conditions |
+| Synthetic support cases | 24 multi-turn cases | Three sequential unseen batches of eight cases |
+| Diagnostic labels | 6 | Provide deterministic outcome feedback |
+| Problem families | 3 | Bound the smart-camera domain |
+| Turns per case | 2–4 | Reveal diagnostic information progressively |
 
-## Summary Table: Required Data & Data Sources
+## Selected Domain and Problem Families
 
-| Dimension | Details & Specifications |
+The benchmark covers Tuya/Smart Life-compatible smart security cameras in three symptom-oriented families:
+
+1. **Camera offline:** router or Internet failure, changed Wi-Fi credentials, router overload, or weak signal (Tuya, 2026a).
+2. **Live-view, recording, or playback failure:** insufficient bandwidth, incompatible or incorrectly formatted SD card, or cloud-storage account mismatch (Tuya, 2024a; Tuya, 2024b; Tuya, 2024c).
+3. **Missing motion alert or event recording:** disabled motion detection, unsuitable sensitivity, or disabled app and phone notification permissions (Tuya, 2023; Tuya, 2024a; Tuya, 2025).
+
+| Diagnosis ID | Meaning |
 | :--- | :--- |
-| **Data Sources** | • Primary Enterprise Knowledge Base (KB) Articles & Product Manuals.<br>• Historical Resolved Support Ticket Repository (Amazon DQA Anonymized Logs).<br>• Closed-Loop Synthetic Repositories (Auto Q&A + Corrective Instructions). |
-| **Data Types** | • Unstructured Text: Support articles, troubleshooting manuals, API documentation.<br>• Conversational Text: Multi-turn chat transcripts, customer symptoms, resolution logs.<br>• Structured Synthetic Context: Multi-perspective Q&A pairs & natural language constraints. |
-| **Data Quantity** | • **Enterprise Corpus:** ~1,000 KB articles (~50,000 logical chunks).<br>• **Historical Tickets:** ~10,000 anonymized resolved support ticket transcripts.<br>• **Benchmark Replay Dataset:** 150 anonymized enterprise IT support scenarios.<br>• **Eval Goldens:** 250 curated production evaluation queries. |
-| **Annotation & Labeling** | • Automated LLM-as-a-Judge annotation using **RAGAS** & **DeepEval**.<br>• Cross-validation by 2 Senior IT Support / AI Engineers for ground-truth verification. |
-| **Data Split Ratio** | **70 / 15 / 15** (Train / Validation / Test), **partitioned temporally by ticket timestamp** to prevent data leakage and simulate continuous knowledge drift. |
-| **Data Quality & Governance** | • Real-time **PII Redaction** (email, SSN, credit cards, account IDs) for SOC 2 / GDPR compliance.<br>• Deduplication of near-identical support tickets via root-cause embedding clustering.<br>• Removal of unverified, corrupt, or deprecated documentation. |
+| `CAMERA_NETWORK_CHANGED` | Router, Wi-Fi name, or password changed and the camera must be added again |
+| `CAMERA_WEAK_OR_UNSTABLE_NETWORK` | Weak signal, router overload, or insufficient bandwidth prevents stable access |
+| `SD_CARD_FORMAT_OR_FAILURE` | The SD card is unsupported, not FAT32, unrecognized, or faulty |
+| `CLOUD_STORAGE_ACCOUNT_MISMATCH` | Cloud storage is inactive, bound to another account, or not assigned to this camera |
+| `MOTION_DETECTION_DISABLED` | Event recording or motion alerts fail because motion detection is disabled |
+| `NOTIFICATION_PERMISSION_DISABLED` | Camera, app, or phone notification settings prevent alerts |
 
----
+The label set is frozen before Batch 1.
 
-## Step-by-Step Data Infrastructure Breakdown
+## Authoritative Sources
 
-### 01 | Data Types & Functional Categories
+The KB uses public official Tuya pages rather than customer transcripts:
 
-The architecture operates across four distinct data categories:
+- camera-offline troubleshooting (Tuya, 2026a);
+- motion detection, playback, SD-card recording, and cloud storage (Tuya, 2024a);
+- missing video-recording data (Tuya, 2024b);
+- network requirements for live view and playback (Tuya, 2024c); and
+- notification settings and cloud-event troubleshooting (Tuya, 2023; Tuya, 2025).
 
-1. **Authoritative Knowledge Base Corpus (Inference Retrieval):** Technical documentation, help center articles, hardware/software specifications, and policy libraries.
-2. **Historical Case Memory (RAggG Root-Cause Clusters):** Multi-turn support ticket transcripts containing initial user symptom descriptions and verified free-text resolution fields.
-3. **Closed-Loop Dynamic Context (Self-Improvement Memory):**
-   * *Synthetic Q&A Pairs:* Generated from successfully resolved sessions across three perspectives—*Simple* (single phrase), *Compound* (complex multi-doc context), and *Conditional* (prerequisite constraints).
-   * *Corrective Instructions:* Natural language constraints extracted from failed or low-confidence sessions (e.g., *"When error X is present under condition Y, do not assume Z"*).
-4. **Gold-Standard Evaluation Dataset (EDD & DSPy Optimization):** Curated query-context-response triples used as the loss signal for DSPy prompt compilers (MIPROv2 / GEPA) and RAGAS benchmark gates.
+Only short factual passages and source URLs are retained. Full pages, images, logos, and manuals are not redistributed. The generated dataset remains for private educational evaluation unless the source terms permit broader sharing.
 
-### 02 | Data Sources & Access Authorization
+## Synthetic Conversation Generation
 
-* **Primary Data Sources:**
-   * **Enterprise Helpdesk Repository:** Internal product documentation, knowledge base articles, and policy manuals.
-   * **DQA IT Support Benchmark (Amazon Research):** 150 anonymized enterprise IT support scenarios spanning hardware, software configuration, access management, and authentication issues.
-   * **WikiEval & Amnesty QA Datasets (RAGAS Benchmarks):** Reference-free evaluation corpora used to validate automated evaluator alignment.
-* **Permissions & Compliance Authorization:**  
-  All ticket logs are sourced from fully anonymized public research repositories or enterprise partners under formal data usage agreements. No live personal data is ingested unencrypted.
-
-### 03 | Volume Estimation & Annotation Methodology
-
-* **Corpus & Sample Sizes:**
-   * **Knowledge Base Corpus:** ~1,000 documents partitioned into ~50,000 logical, metadata-enriched chunks (carrying title, category, and freshness metadata).
-   * **Historical Resolved Tickets:** 10,000 historical support transcripts clustered into ~5 candidate root-cause clusters per diagnostic domain.
-   * **Evaluation Suite (Golden Dataset):** 250 representative multi-turn queries covering direct factual lookups, procedural policies, multi-doc synthesis, and edge cases (where the model must decline to answer).
-* **Labeling & Annotation Protocol:**
-   * **Automated Scoring:** **RAGAS** (Faithfulness, Answer Relevancy, Context Recall) and **DeepEval** metrics run continuously on execution traces using GPT-4o as an LLM judge.
-   * **Human Verification:** To prevent evaluator drift, 2 senior support engineers manually audit a random sample of 20 low-confidence traces weekly to verify ground-truth alignment.
-
-### 04 | Data Splitting & Quality Control Pipeline
+Each researcher-defined scenario card is grounded in one or more official KB entries. A Customer Simulator and an isolated Support Interviewer generate a short dialogue, which is checked before being frozen.
 
 ```text
- [Raw Multi-Source Ingestion]
-            │
-            ▼
- (1) PII Redaction & Security Filtering (SOC 2 / GDPR)
-            │
-            ▼
- (2) Data Cleaning (Remove corrupted text / Deduplicate via RAggG)
-            │
-            ▼
- (3) Logical Boundary Chunking (Sentence-Window / Parent-Child)
-            │
-            ▼
- (4) Temporal Partitioning (70% Train / 15% Val / 15% Test by Date)
+[Official evidence] → [Scenario card] → [Two-agent dialogue] → [Frozen case]
 ```
 
-* **Methodological Data Splitting (70 / 15 / 15):**  
-   * **Train Set (70%):** Historical tickets used by RAggG for initial root-cause clustering and DSPy prompt compiler training.
-   * **Validation Set (15%):** Used by DSPy Bayesian search (MIPROv2) and GEPA evolutionary reflection to evaluate candidate prompts during compilation.
-   * **Test Set (15%):** Held-out 150 IT support scenarios used strictly for final replay-based benchmarking.
-   * **Temporal Partitioning:** Data is split strictly by creation timestamp (e.g., historical logs before cutoff vs. contemporary queries post-cutoff) to prevent data leakage and evaluate performance under continuous knowledge drift.
-* **Data Cleaning & Quality Assurance:**
-   * **Real-Time PII Shielding:** Built-in PII redaction layer filters credit card numbers, SSNs, personal emails, and account credentials prior to vector indexing.
-   * **De-noising & Deduplication:** Removes near-duplicate tickets using sentence-transformer embeddings (`all-mpnet-base-v2`), compressing raw ticket noise into clean root-cause representations.
-   * **Stale Document Removal:** Articles older than 12 months without verification metadata are flagged and excluded from high-confidence retrieval to prevent outdated answer generation.
+## Case Schema
+
+| Field | Description |
+| :--- | :--- |
+| `case_id` | Unique identifier |
+| `batch_id` | `batch_1`, `batch_2`, or `batch_3` |
+| `problem_family` | One of three frozen families |
+| `pattern_id` | Diagnostic pattern shared by related but non-identical cases |
+| `source_case_id` | Earlier related case, when predefined |
+| `scenario_seed` | Allowed facts and distractors |
+| `key_cues` | Distinguishing facts for memory generation |
+| `turns` | Two to four customer/interviewer messages |
+| `gold_diagnosis_id` | Correct diagnosis from the frozen set |
+| `expected_evidence_ids` | Official KB passages that support the diagnosis |
+| `gold_evidence_span` | Exact supporting text used by the validator |
+| `reference_answer` | Short evidence-grounded answer supplied to RAGAS where required |
+| `generation_metadata` | Model version, prompts, timestamp, and seed where supported |
+
+## Sequential Split and Leakage Prevention
+
+- All 24 scenario cards, conversations, batch assignments, links, and expected evidence are created and frozen before the first run.
+- Static and self-improving conditions process identical batches in identical order.
+- Memory created from Batch 1 can be used only in Batches 2 and 3; memory created from Batch 2 can be used only in Batch 3.
+- Batch 3 is never used to trigger a measured future batch; its generated memory is retained only as an output artifact.
+- Later linked cases use different wording, surface details, and distractors from their source cases.
+- The simulator roles never receive collective memory.
+
+## Generated-Memory Records
+
+Each candidate stores its source case, route, memory type, generated fields, evidence identifiers and span, schema result, duplicate score, validator decision, quarantine reason where applicable, creation batch, and availability batch. This supports a full audit of how the system changed itself.
+
+## Data Quality Checks
+
+- Every case has one gold diagnosis and at least one official supporting passage.
+- Every `gold_evidence_span` exactly occurs in the referenced KB entry.
+- Every later `source_case_id` points only to an earlier batch.
+- The Support Interviewer does not reveal a diagnosis or solution.
+- The Customer Simulator does not add facts outside the scenario card.
+- Duplicate and near-identical transcripts across batches are removed.
+- All prompts, model versions, source URLs, and generation metadata are retained.
+- The researcher validates the frozen dataset before Batch 1 but does not approve or edit individual memory updates during the experiment.
