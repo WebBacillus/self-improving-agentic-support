@@ -27,11 +27,14 @@ Apply these principles to every generated asset:
 | :--- | :--- | :--- | :---: | :--- |
 | V01 | Cover | Introduce support conversation, official knowledge, and shared memory | Yes | Landscape hero with left-side negative space |
 | V02 | Slide 1 | Show the same diagnostic mistake recurring across differently worded cases | Yes | Portrait or square illustration for the right half |
-| V03 | Slide 2 | Show research streams converging on an unresolved gap | Optional | Wide abstract concept illustration |
-| V04 | Slide 3 | Autonomous feedback-loop architecture | No | Build as an editable slide diagram |
-| V05 | Slide 4 | Static versus self-improving three-batch experiment | No | Build as editable lanes and timeline |
-| V06 | Slide 5 | Show validated memory entering the system while unsupported memory is rejected | Yes | Portrait or square cutout |
-| V07 | Slide 6 | Six-week work plan | No | Build as an editable Gantt chart |
+| N01 | Slide 2 | In-scope and out-of-scope boundary | No | Build as editable shapes and labels |
+| N03 | Slide 3 | Intended-user table and stakeholder relationships | No | Build as editable table and map |
+| V03 | Slide 4 | Show research streams converging on an unresolved gap | Optional | Wide abstract concept illustration |
+| V04 | Slide 5 | Autonomous feedback-loop architecture | No | Build as an editable slide diagram |
+| N02 | Slide 6 | Official evidence, scenario cards, two-agent generation, and frozen cases | No | Build as an editable data pipeline |
+| V05 | Slide 7 | Static versus self-improving three-batch experiment | No | Build as editable lanes and timeline |
+| V06 | Slide 8 | Show validated memory entering the system while unsupported memory is rejected | Yes | Portrait or square cutout |
+| V07 | Slide 9 | Six-week work plan | No | Build as an editable Gantt chart |
 
 ---
 
@@ -109,7 +112,7 @@ Avoid: readable words, letters, numbers, speech-bubble text, slide title, footer
 
 ### Use on slide
 
-**Optional asset for Slide 2 — Research Foundations and Remaining Gap**. Use only if the slide-generation service cannot create a clean native convergence graphic. If the slide already contains an editable three-stream structure and the research questions, omit this image to avoid clutter.
+**Optional asset for Slide 4 — Research Foundations and Remaining Gap**. Use only if the slide-generation service cannot create a clean native convergence graphic. If the slide already contains an editable three-stream structure and the research questions, omit this image to avoid clutter.
 
 ### Intended meaning
 
@@ -144,7 +147,7 @@ Avoid: readable text, random symbols, full infographic, flowchart labels, presen
 
 ### Use on slide
 
-**Slide 5 — Success Measures and Safety Controls**. Place the image beside the metric table only if enough space remains. It may replace decorative icons, but it must not replace the written safety controls.
+**Slide 8 — Success Measures and Safety Controls**. Place the image beside the metric table only if enough space remains. It may replace decorative icons, but it must not replace the written safety controls.
 
 ### Intended meaning
 
@@ -179,11 +182,19 @@ Avoid: readable text, checklists with letters, slide frame, dashboard, code scre
 
 Do not send the following descriptions to an image-generation service. They contain labels, experimental logic, or scheduling information that must remain readable and editable.
 
-### Slide 2 — Literature Synthesis and Research Questions
+### Slide 2 — Project Scope and Boundaries
+
+Build the In Scope and Out of Scope boundary as editable native objects. Keep the controlled experiment inside the boundary and live users, production actions, business claims, and additional model experiments outside.
+
+### Slide 3 — Intended Users and Stakeholders
+
+Build the intended-user table and stakeholder relationship map as editable native objects. The slide must distinguish research-output users, direct project roles, potential future beneficiaries, and end customers who do not participate in the experiment.
+
+### Slide 4 — Literature Synthesis and Research Questions
 
 Build the three research streams, research gap, citations, and RQ1/RQ2 as native text and simple slide shapes. V03 may appear only as a small supporting illustration.
 
-### Slide 3 — Autonomous Feedback Loop
+### Slide 5 — Autonomous Feedback Loop
 
 Build the architecture as an editable process diagram. It must preserve these exact labeled stages and branches:
 
@@ -200,15 +211,19 @@ Build the architecture as an editable process diagram. It must preserve these ex
 
 The diagram must also show the separation between the immutable official KB and mutable experience memory. A generated illustration cannot replace this diagram.
 
-### Slide 4 — Experimental Comparison and Timeline
+### Slide 6 — Required Data and Evidence Pipeline
+
+Build the official-documentation-to-frozen-case pipeline as editable native objects. Keep official evidence, researcher-defined scenario fields, the two isolated AI roles, validation, and the frozen dataset visually distinct. Do not generate this pipeline as a raster image because the provenance labels must remain exact.
+
+### Slide 7 — Experimental Comparison and Timeline
 
 Build the Static RAG and Self-Improving RAG conditions as editable parallel lanes. Show the three batches and memory updates using native objects. The audience must see that only the self-improving lane receives updates.
 
-### Slide 5 — Metric Table
+### Slide 8 — Metric Table
 
 Build the metric names, targets, helped/harmed/unchanged analysis, and responsible-AI controls as editable text and a native table. V06 serves only as supporting art.
 
-### Slide 6 — Gantt Chart
+### Slide 9 — Gantt Chart
 
 Build the six-week work plan as an editable native Gantt chart. Do not generate it as an image because week labels, work packages, overlaps, and milestones must remain exact and readable.
 

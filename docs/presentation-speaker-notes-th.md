@@ -2,8 +2,8 @@
 
 ## การใช้งาน
 
-- สคริปต์นี้เขียนสำหรับสไลด์ทั้งหมด 7 หน้า รวมปก
-- เวลารวมเป้าหมายประมาณ 9 นาที
+- สคริปต์นี้เขียนสำหรับสไลด์ทั้งหมด 10 หน้า รวมปก
+- เวลารวมเป้าหมายของฉบับเต็มประมาณ 11 นาที 15 วินาที
 - ข้อความในเครื่องหมาย `[ ]` เป็นคำสั่งสำหรับผู้พูดและไม่ต้องอ่านออกเสียง
 - ไม่จำเป็นต้องท่องทุกคำ สามารถใช้เป็นแนวทางเพื่อรักษาลำดับและเวลา
 - คำว่า **RAG** สามารถออกเสียงว่า “แร็ก” และ **RAGAS** สามารถออกเสียงว่า “รากัส”
@@ -28,7 +28,7 @@
 
 ## Slide 1 — Repeated Diagnostic Errors in Static RAG
 
-**เวลาเป้าหมาย: 1 นาที 10 วินาที**
+**เวลาเป้าหมาย: 1 นาที**
 
 ### Speaker notes
 
@@ -40,15 +40,57 @@ RAG แบบปกติสามารถค้นข้อมูลจาก 
 
 [ชี้ภาพเคสสองเคสด้านขวา]
 
-โครงการนี้จึงทดสอบว่า external experience memory จะช่วยลดปัญหานี้ได้หรือไม่ โดยใช้เคสจำลองเกี่ยวกับกล้องที่รองรับระบบ Tuya เป็นขอบเขตของการทดลองเท่านั้น ตัวโครงการยังเป็น offline proof of concept ไม่มีผู้ใช้จริง ไม่มีภาพจากกล้อง และไม่มีการสั่งงานอุปกรณ์หรือบัญชีผู้ใช้ครับ
+เหตุผลที่เลือก smart-camera support เป็นโดเมนทดลองคือ กลุ่ม Security and Access Controls คิดเป็น 36.32 เปอร์เซ็นต์ของรายได้ตลาด smart home ในประเทศไทยปี 2024 และเป็นกลุ่มที่มีสัดส่วนสูงที่สุดตามข้อมูลของ Grand View Research ครับ อย่างไรก็ตาม ตัวเลขนี้ครอบคลุมผลิตภัณฑ์ security และ access control ทั้งกลุ่ม ไม่ได้หมายความว่ากล้องอย่างเดียวคิดเป็น 36.32 เปอร์เซ็นต์ของยอดซื้อ
+
+โครงการนี้จึงทดสอบว่า external experience memory จะช่วยลดการทำผิดซ้ำในเคสจำลองของโดเมนที่มีความสำคัญนี้ได้หรือไม่ครับ
 
 ### Transition
 
-จากปัญหานี้ ผมจึงไปดูว่างานวิจัยเดิมมีองค์ประกอบใดที่นำมาต่อกันได้บ้าง และยังขาดอะไรอยู่ครับ
+ก่อนดูวิธีแก้ ผมขอกำหนดขอบเขตว่าโครงการนี้สร้างเพื่อใคร และใครบ้างที่เกี่ยวข้องครับ
 
 ---
 
-## Slide 2 — Research Foundations and Remaining Gap
+## Slide 2 — Project Scope and Boundaries
+
+**เวลาเป้าหมาย: 55 วินาที**
+
+### Speaker notes
+
+[ชี้กรอบ In Scope และ Out of Scope]
+
+สิ่งที่อยู่ในขอบเขตคือการทดลองแบบ offline ด้วยบทสนทนาจำลอง การเปรียบเทียบ Static RAG กับ Self-Improving RAG และวงจรอัตโนมัติสำหรับสร้าง ตรวจ และกัก memory ที่ไม่ผ่านเกณฑ์ครับ
+
+สิ่งที่อยู่นอกขอบเขตคือผู้ใช้จริง การเชื่อมต่อกล้อง การสั่งงานบัญชี การนำระบบขึ้น production การ fine-tune และการอ้างผลด้าน customer satisfaction หรือลดต้นทุน
+
+การจำกัดขอบเขตแบบนี้ช่วยให้เราแยกผลของ memory policy ได้ชัด และทำงานให้เสร็จภายในประมาณ 30 ชั่วโมงครับ ผลลัพธ์จึงเป็นหลักฐานจาก controlled experiment ไม่ใช่ข้อสรุปว่าระบบพร้อมใช้งานจริง
+
+### Transition
+
+เมื่อขอบเขตชัดแล้ว ต่อไปคือใครจะใช้ผลลัพธ์ของงานนี้ และ stakeholder แต่ละกลุ่มเกี่ยวข้องอย่างไรครับ
+
+---
+
+## Slide 3 — Intended Users and Stakeholder Roles
+
+**เวลาเป้าหมาย: 45 วินาที**
+
+### Speaker notes
+
+ผู้ใช้งานของผลลัพธ์โครงการมีสามกลุ่มครับ นักวิจัยหรือนักศึกษาต้องการการทดลองที่ทำซ้ำได้ พร้อมข้อมูลและผลลัพธ์ อาจารย์หรือ reviewer ต้องการหลักฐานที่แยกผลของ memory intervention ได้ชัดเจน และ AI หรือ support practitioner อาจใช้ audit logs และ failure cases เพื่อศึกษาต่อว่าระบบลักษณะนี้ช่วยหรือสร้างความเสี่ยงเมื่อใด
+
+[ชี้ stakeholder map]
+
+ผู้วิจัยเป็นผู้พัฒนาและรายงานผล อาจารย์เป็นผู้ประเมินความเข้มงวด ทีม support หรือ practitioner เป็นผู้ที่อาจใช้ผลในอนาคต ส่วนเจ้าของเอกสารสาธารณะเป็น source-rights holder ที่เราต้องอ้างอิงและเคารพเงื่อนไขการใช้งานครับ
+
+ลูกค้าหรือ end user ไม่ได้เป็น participant ของงานนี้ และทีม support ก็เป็นเพียง potential beneficiary ไม่ใช่กลุ่มที่เรานำมาทดลองครับ
+
+### Transition
+
+ต่อไปคือฐานงานวิจัยและช่องว่างที่โครงการต้องการตอบครับ
+
+---
+
+## Slide 4 — Research Foundations and Remaining Gap
 
 **เวลาเป้าหมาย: 1 นาที 20 วินาที**
 
@@ -74,7 +116,7 @@ RAG แบบปกติสามารถค้นข้อมูลจาก 
 
 ---
 
-## Slide 3 — Autonomous Feedback and Collective Experience Memory
+## Slide 5 — Autonomous Feedback and Collective Experience Memory
 
 **เวลาเป้าหมาย: 1 นาที 45 วินาที**
 
@@ -102,15 +144,37 @@ RAG แบบปกติสามารถค้นข้อมูลจาก 
 
 ---
 
-## Slide 4 — Controlled Three-Batch Experiment
+## Slide 6 — Required Data and Evidence Pipeline
 
-**เวลาเป้าหมาย: 1 นาที 35 วินาที**
+**เวลาเป้าหมาย: 1 นาที**
+
+### Speaker notes
+
+ข้อมูลของโครงการเริ่มจาก official Tuya support หรือ developer pages ประมาณ 4 ถึง 6 หน้า แล้วตัดเป็น knowledge-base passages สั้น ๆ ประมาณ 10 ถึง 20 passages โดยเก็บ source URL และข้อความหลักฐานไว้อย่างชัดเจนครับ
+
+[ชี้ data pipeline]
+
+จาก official evidence ผู้วิจัยจะสร้าง scenario card ที่กำหนด allowed facts, distractors, gold diagnosis และ expected evidence ไว้ก่อน จากนั้น AI สอง role จึงสร้างภาษาของบทสนทนา Customer Simulator เห็น hidden scenario และเปิดเผยเฉพาะข้อมูลที่อนุญาต ส่วน Support Interviewer เห็นเพียงบทสนทนาและถามคำถามกลาง ๆ โดยไม่เห็นเฉลยครับ
+
+ผลลัพธ์คือเคสจำลอง 24 เคส แบ่งเป็น 3 batch แต่ละเคสต้องมี gold diagnosis, expected evidence ID และ gold evidence span ที่พบได้จริงใน official passage นอกจากนี้จะเก็บ prompt รุ่นโมเดล retrieved IDs routing validation token usage และ cost เพื่อให้ตรวจย้อนหลังได้
+
+ก่อนเริ่มทดลอง ผู้วิจัยจะตรวจว่าไม่มี facts นอก scenario ไม่มี interviewer ที่บอก diagnosis ไม่มี transcript ซ้ำ และไม่มี source-case link ที่ย้อนจาก batch ก่อนหน้าไปหาอนาคต จากนั้นจึง freeze dataset ครับ
+
+ประเด็นสำคัญคือ AI ช่วยสร้างรูปแบบภาษาของบทสนทนา แต่ไม่ได้สร้างเฉลยของตัวเอง Gold label และหลักฐานถูกกำหนดและตรวจสอบจาก official source ก่อนทดลองครับ
+
+### Transition
+
+เมื่อได้ frozen dataset แล้ว เราจึงนำข้อมูลชุดเดียวกันไปทดสอบทั้งสองเงื่อนไขครับ
+
+---
+
+## Slide 7 — Controlled Three-Batch Experiment
+
+**เวลาเป้าหมาย: 1 นาที 25 วินาที**
 
 ### Speaker notes
 
 ข้อมูลทดลองจะเป็นบทสนทนาจำลองทั้งหมด 24 เคส แบ่งเป็น 3 batch batch ละ 8 เคส แต่ละเคสมีประมาณ 2 ถึง 4 turns และครอบคลุมสามกลุ่มปัญหา ได้แก่ กล้อง offline ปัญหาการดูภาพหรือบันทึกวิดีโอ และปัญหา motion alert หรือ event recording ครับ
-
-บทสนทนาจะสร้างจาก AI สอง role ที่แยกข้อมูลกัน Customer Simulator จะรู้ hidden scenario และตอบเฉพาะข้อมูลที่กำหนดไว้ ส่วน Support Interviewer จะเห็นเฉพาะบทสนทนาและถามคำถามกลาง ๆ เพื่อเก็บอาการเพิ่มเติม โดยไม่เห็น gold diagnosis ครับ หลังจากสร้างแล้ว ผู้วิจัยจะตรวจความถูกต้องและ freeze dataset ทั้งหมดก่อนเริ่มการทดลอง
 
 [ชี้สองแถว Static และ Self-Improving]
 
@@ -126,7 +190,7 @@ RAG แบบปกติสามารถค้นข้อมูลจาก 
 
 ---
 
-## Slide 5 — Success Measures and Safety Controls
+## Slide 8 — Success Measures and Safety Controls
 
 **เวลาเป้าหมาย: 1 นาที 35 วินาที**
 
@@ -150,7 +214,7 @@ RAGAS จะใช้วัด Faithfulness และ Response Relevancy เป�
 
 ---
 
-## Slide 6 — Six-Week Implementation Plan
+## Slide 9 — Six-Week Implementation Plan
 
 **เวลาเป้าหมาย: 1 นาที 10 วินาที**
 
@@ -177,13 +241,16 @@ RAGAS จะใช้วัด Faithfulness และ Response Relevancy เป�
 | Slide | Target time |
 | :--- | ---: |
 | Cover | 0:20 |
-| Slide 1 — Problem and scope | 1:10 |
-| Slide 2 — Research gap and questions | 1:20 |
-| Slide 3 — Autonomous feedback loop | 1:45 |
-| Slide 4 — Experimental design | 1:35 |
-| Slide 5 — Evaluation and safety | 1:35 |
-| Slide 6 — Feasibility and work plan | 1:10 |
-| **Total** | **8:55** |
+| Slide 1 — Problem and motivation | 1:00 |
+| Slide 2 — Scope and boundaries | 0:55 |
+| Slide 3 — Intended users and stakeholders | 0:45 |
+| Slide 4 — Research gap and questions | 1:20 |
+| Slide 5 — Autonomous feedback loop | 1:45 |
+| Slide 6 — Required data and sources | 1:00 |
+| Slide 7 — Experimental design | 1:25 |
+| Slide 8 — Evaluation and safety | 1:35 |
+| Slide 9 — Feasibility and work plan | 1:10 |
+| **Total** | **11:15** |
 
 ## Terms to Explain Consistently
 
@@ -202,8 +269,8 @@ RAGAS จะใช้วัด Faithfulness และ Response Relevancy เป�
 ## Delivery Reminders
 
 - อย่าอ่านตารางทุกช่อง ให้ชี้เฉพาะ metric หรือช่วงเวลาที่กำลังอธิบาย
-- ใช้เวลามากที่สุดกับ Slide 3 เพราะเป็น contribution หลักของโครงการ
+- ใช้เวลามากที่สุดกับ Slide 5 เพราะเป็น contribution หลักของโครงการ
 - เมื่อพูดถึงตัวเลข ให้ใช้คำว่า “เป้าหมาย” หรือ “proposed target” เสมอ
 - อย่ากล่าวว่า Tuya เป็นส่วนหนึ่งของชื่อโครงการ ให้เรียกว่า experimental domain
 - อย่ากล่าวว่าระบบเรียนรู้ด้วยการเทรนโมเดล ให้ย้ำว่าเป็นการเพิ่ม external memory
-- ถ้าเวลาเหลือน้อย ให้ย่อรายละเอียด Literature Review ก่อน แต่อย่าตัดคำอธิบาย feedback routes หรือ temporal control
+- ถ้าต้องลดเหลือ 9 นาที ให้ย่อรายละเอียด Literature Review ใน Slide 4 และ metric รองใน Slide 8 ก่อน แต่อย่าตัดคำอธิบาย feedback routes, data provenance หรือ temporal control

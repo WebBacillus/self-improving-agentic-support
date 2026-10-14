@@ -1,6 +1,6 @@
 # Project Context
 
-Last updated: 2026-09-26
+Last updated: 2026-10-14
 
 ## Purpose of This File
 
@@ -116,10 +116,10 @@ All cases will be reported as helped, harmed, or unchanged by memory. Flat or ne
 
 ### Presentation
 
-- `docs/presentation-outline.md`: seven-slide structure and timing.
+- `docs/presentation-outline.md`: ten-slide structure and timing, including dedicated scope, intended-user/stakeholder, and data-source sections.
 - `docs/presentation-prompt.md`: self-contained deck-generation prompt.
 - `docs/presentation-visual-prompts.md`: standalone image-generation prompts mapped to slides.
-- `docs/presentation-speaker-notes-th.md`: Thai speaker notes targeting approximately nine minutes.
+- `docs/presentation-speaker-notes-th.md`: Thai speaker notes targeting 11 minutes 15 seconds for the complete ten-slide version.
 
 ### Historical Material
 
@@ -129,7 +129,7 @@ All cases will be reported as helped, harmed, or unchanged by memory. Flat or ne
 
 - The ten-section proposal and glossary are drafted and aligned around the autonomous memory-loop experiment.
 - The latest committed proposal revision is commit `cf98957` on `master`.
-- Presentation outline, deck-generation prompt, visual-asset prompts, and Thai speaker notes are available in `docs/` and are ready for slide generation and rehearsal.
+- Presentation outline, deck-generation prompt, visual-asset prompts, and Thai speaker notes are available in `docs/`. The expanded ten-slide version now covers project scope, intended users, stakeholders, required data, and data sources explicitly.
 - Prototype implementation, dataset generation, and measured experiments have not started.
 
 ## Decisions Still to Confirm
@@ -142,7 +142,7 @@ All cases will be reported as helped, harmed, or unchanged by memory. Flat or ne
 ## Next Actions
 
 1. Review the four presentation files for consistency and generate the first slide draft.
-2. Revise the slide deck and rehearse the Thai speaker notes against the nine-minute limit.
+2. Revise the slide deck and rehearse the Thai speaker notes against the 11:15 plan; prepare a shorter version if a nine-minute limit is required.
 3. Begin implementation with the frozen protocol, attributed KB, label set, schemas, and temporal controls.
 
 ## Cross-Device Resume Checklist
