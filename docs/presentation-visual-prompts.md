@@ -31,10 +31,10 @@ Apply these principles to every generated asset:
 | N03 | Slide 3 | Intended-user table and stakeholder relationships | No | Build as editable table and map |
 | V03 | Slide 4 | Show research streams converging on an unresolved gap | Optional | Wide abstract concept illustration |
 | V04 | Slide 5 | Autonomous feedback-loop architecture | No | Build as an editable slide diagram |
-| N02 | Slide 6 | Official evidence, scenario cards, two-agent generation, and frozen cases | No | Build as an editable data pipeline |
-| V05 | Slide 7 | Static versus self-improving three-batch experiment | No | Build as editable lanes and timeline |
+| N02 | Slide 6 | Official evidence, scenario cards, technician references, and frozen cases | No | Build as an editable data pipeline |
+| V05 | Slide 7 | Static versus self-improving two-batch experiment | No | Build as editable lanes and timeline |
 | V06 | Slide 8 | Show validated memory entering the system while unsupported memory is rejected | Yes | Portrait or square cutout |
-| V07 | Slide 9 | Six-week work plan | No | Build as an editable Gantt chart |
+| V07 | Slide 9 | Submission milestones and offline demo | No | Build as an editable flow |
 
 ---
 
@@ -194,38 +194,25 @@ Build the intended-user table and stakeholder relationship map as editable nativ
 
 Build the three research streams, research gap, citations, and RQ1/RQ2 as native text and simple slide shapes. V03 may appear only as a small supporting illustration.
 
-### Slide 5 — Autonomous Feedback Loop
+### Slide 5 — Autonomous Retrieval-Memory Loop
 
-Build the architecture as an editable process diagram. It must preserve these exact labeled stages and branches:
+Use editable native objects. Show the researcher verifying the references before the run, then the evaluator comparing the Batch 1 diagnosis and evidence IDs against the frozen case reference. Show the only update branch going from a wrong diagnosis with an evidence miss to anchor generation, validation, and accepted memory or quarantine. Keep the fixed KB separate from query anchors.
 
-1. Support Case
-2. Official KB + Experience Retrieval
-3. Structured Diagnosis
-4. Deterministic Scoring + RAGAS
-5. Automatic Feedback Router
-6. Retrieval Gap → Grounded Query Variations
-7. Reasoning Failure → Corrective Instruction
-8. Invalid or Unsupported → Quarantine
-9. Automatic Memory Validator
-10. Collective Experience Memory for Later Cases
+### Slide 6 — Required Data and Assumptions
 
-The diagram must also show the separation between the immutable official KB and mutable experience memory. A generated illustration cannot replace this diagram.
-
-### Slide 6 — Required Data and Evidence Pipeline
-
-Build the official-documentation-to-frozen-case pipeline as editable native objects. Keep official evidence, researcher-defined scenario fields, the two isolated AI roles, validation, and the frozen dataset visually distinct. Do not generate this pipeline as a raster image because the provenance labels must remain exact.
+Build the source-to-case pipeline with native shapes. Include official Tuya documentation, verified passage IDs and exact spans, the fixed KB, and the separate answer key.
 
 ### Slide 7 — Experimental Comparison and Timeline
 
-Build the Static RAG and Self-Improving RAG conditions as editable parallel lanes. Show the three batches and memory updates using native objects. The audience must see that only the self-improving lane receives updates.
+Build editable parallel lanes for Static RAG and Self-Improving RAG. Show two batches of three cases, a single update after Batch 1, and accepted memory available only in the self-improving lane in Batch 2.
 
 ### Slide 8 — Metric Table
 
-Build the metric names, targets, helped/harmed/unchanged analysis, and responsible-AI controls as editable text and a native table. V06 serves only as supporting art.
+Use a native table for Evidence Hit Rate and Diagnosis Accuracy. Show paired cases and the separate validation audit. V06 serves as supporting art.
 
-### Slide 9 — Gantt Chart
+### Slide 9 — Submission Milestones and Offline Demo
 
-Build the six-week work plan as an editable native Gantt chart. Do not generate it as an image because week labels, work packages, overlaps, and milestones must remain exact and readable.
+Show four milestones in a short editable flow. Plan the demo across the researcher-provided reference, automatic update, and paired Batch 2 retrieval and diagnosis.
 
 ## Asset Integration Checklist
 

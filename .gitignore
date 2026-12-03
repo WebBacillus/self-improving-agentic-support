@@ -1,0 +1,19 @@
+.DS_Store
+__pycache__/
+.env
+.scratch/tmp-stage/
+live_demo/.local/
+.obsidian/
+
+# Private evaluation inputs and generated copies
+/data/
+/artifacts/
+/output/
+/docs/demo/back-office.html
+/docs/demo/screenshots/
+/docs/final-report/final-report.html
+/docs/final-report/final-report.pdf
+/docs/presentation/deck.html
+/docs/presentation/deck.pdf
+/docs/presentation/assets/
+/docs/presentation/screenshots/

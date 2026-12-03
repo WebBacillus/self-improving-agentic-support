@@ -2,6 +2,8 @@
 
 ## Recommended Format
 
+The final results deck is `presentation/deck.html` in the private evaluation bundle. It has 15 visual-first slides generated from the measured v3 artifacts. The proposal-era slide plan below has been updated to match the v3 protocol.
+
 - **Total slides:** 10 slides, consisting of 1 cover slide and 9 content slides
 - **Presentation time:** approximately 11–12 minutes for the complete version; a nine-minute trim is possible
 - **Main narrative:** support systems repeat diagnostic mistakes because conventional RAG does not learn from previous cases; this project builds and tests an autonomous, evidence-grounded memory loop within a small controlled experiment
@@ -82,7 +84,7 @@ The project deliberately limits the technical experiment so its findings remain 
 
 - Synthetic multi-turn smart-camera support cases grounded in official documentation
 - Static RAG versus self-improving RAG over the same frozen batches
-- Automatic routing, memory generation, validation, quarantine, and evaluation
+- Automatic retrieval-memory generation, validation, quarantine, and evaluation
 
 **Out of scope**
 
@@ -157,9 +159,9 @@ Group the literature into three streams instead of listing every paper separatel
 | Reflexion and experiential memory | Language-based lessons can help later attempts without updating model weights | Prior work does not directly test this small support-diagnosis setting |
 | Self-correction and RAG evaluation | External feedback and grounding checks improve reliability | An autonomous update can still amplify incorrect memory |
 
-**RQ1:** Can an autonomous feedback loop convert evaluated interactions into grounded collective experience memory without human approval during the loop?
+**RQ1:** Can an autonomous feedback loop turn confirmed retrieval misses into evidence-linked memory using references prepared by a human?
 
-**RQ2:** Does accumulated memory improve diagnostic performance on later unseen cases compared with an otherwise identical static RAG system?
+**RQ2:** How does that memory change evidence retrieval and diagnosis on unseen cases compared with Static RAG?
 
 ### Speaker focus
 
@@ -171,46 +173,23 @@ Mention representative work rather than every citation: Lewis et al. for RAG, do
 
 ---
 
-## Slide 5 — Autonomous Feedback and Collective Experience Memory
-
-### Main message
-
-The system uses verified outcomes to decide what lesson to create, validates that lesson, and exposes accepted memory only to future batches.
+## Slide 5 — Autonomous Retrieval-Memory Loop
 
 ### On the slide
 
-Use the feedback loop as the central visual:
-
 ```text
-Support case
-    ↓
-KB + experience retrieval
-    ↓
-Diagnosis and evaluation
-    ↓
-Automatic feedback router
-    ├── Retrieval gap → grounded query variations
-    ├── Reasoning failure → corrective instruction
-    └── Invalid or unsupported → quarantine
-    ↓
-Automatic validation
-    ↓
-Collective experience memory for later cases
+Before the run: Researcher verifies the gold diagnosis and passage in the fixed KB
+After Batch 1:  Compare diagnosis and retrieved IDs with the reference
+                └─ All expected evidence missed (any valid diagnosis)
+                   → Generate query anchor → Check ID and exact span
+                   → Accept for Batch 2 or quarantine with a reason
 ```
 
-Add short definitions beside the loop:
-
-- **Retrieval memory:** alternative customer wording linked to an existing official KB passage
-- **Corrective memory:** an evidence-backed rule that distinguishes an earlier wrong diagnosis from the preferred diagnosis
-- **Collective:** later cases can retrieve lessons distilled from several earlier interactions; it does not mean raw conversation history
-
-### Validation rules to mention
-
-The candidate must use a valid diagnosis label and evidence ID, contain an exact evidence span from the official KB, and pass schema and duplicate checks. Failed candidates enter quarantine automatically.
+Show one hypothetical anchor linking customer wording about missing event clips to a verified official passage about motion detection. Display the passage ID and the validator's decision.
 
 ### Speaker focus
 
-This is the core contribution and should receive the most explanation. Emphasize that the model does not change its weights. The system improves by changing the external memory available during later retrieval.
+The researcher supplies the reference before the experiment. The agent applies the update automatically. An anchor helps retrieve the original KB passage. The model weights stay fixed.
 
 ### Suggested time
 
@@ -218,45 +197,19 @@ This is the core contribution and should receive the most explanation. Emphasize
 
 ---
 
-## Slide 6 — Required Data and Data Sources
-
-### Main message
-
-The experiment combines a small attributed official knowledge base with researcher-defined scenario cards and validated synthetic conversations.
+## Slide 6 — Required Data and Assumptions
 
 ### On the slide
 
-**Required data**
-
-- 4–6 official Tuya support or developer pages
-- 10–20 short attributed KB passages
-- 24 synthetic multi-turn cases in three batches of eight
-- Three problem families and six frozen diagnosis labels
-- Gold diagnosis, expected evidence IDs, and an exact evidence span for every case
-- Complete generation, retrieval, routing, validation, token, and cost metadata
-
-**Data pipeline**
-
-`Official documentation → Attributed KB → Scenario card → Two-agent dialogue → Validation → Frozen case`
-
-**Two isolated generation roles**
-
-- Customer Simulator knows the hidden scenario and reveals only allowed facts.
-- Support Interviewer sees only the dialogue and asks neutral diagnostic questions.
-
-**Quality controls**
-
-- Exact evidence span must occur in the cited KB passage.
-- Later `source_case_id` links can point only to an earlier batch.
-- Remove duplicate transcripts and reject facts outside the scenario card.
+- 271 prepared official Tuya FAQ passages, unchanged. Only approved rows serve as expected evidence.
+- 20 validated synthetic transcripts with a gold diagnosis, expected passage IDs, and exact supporting spans.
+- All expected passages are present in the frozen KB. Preflight verifies presence and exact spans.
+- The answer key is held separately. The diagnostic model sees only the transcript and retrieved passages.
+- The reference record, retrieval trace, and memory audit make the demo inspectable.
 
 ### Visual direction
 
-Make the data pipeline the main visual. Show official documentation and the fixed KB in one color, researcher-defined scenario and gold fields in another, and the two isolated AI roles as separate branches that produce the conversation. Keep personal data and live customer sources visibly outside the pipeline.
-
-### Speaker focus
-
-Clarify that the dialogues are AI-generated, while the scenario constraints, gold diagnosis, and official evidence are defined and checked before the experiment. Synthetic data does not mean the model creates its own answer key.
+Use an editable pipeline from official documentation through technician verification to the frozen KB and the separate case references.
 
 ### Suggested time
 
@@ -264,43 +217,20 @@ Clarify that the dialogues are AI-generated, while the scenario constraints, gol
 
 ---
 
-## Slide 7 — Controlled Experimental Design
-
-### Main message
-
-The experiment isolates the effect of collective memory through a controlled sequential comparison.
+## Slide 7 — Controlled Two-Batch Experiment
 
 ### On the slide
 
-**Dataset**
+| | Batch 1, eight source cases | Batch 2, eight linked and four control cases |
+| :--- | :--- | :--- |
+| Static RAG | Official KB | Official KB |
+| Self-Improving RAG | Official KB, empty memory | Official KB and accepted retrieval memory |
 
-- 24 frozen synthetic conversations
-- Three batches of eight cases
-- Three problem families: camera offline, viewing or recording failure, and missing motion alerts or event recordings
-- Six frozen diagnosis labels grounded in official Tuya documentation
-- Customer Simulator and Support Interviewer generate two-to-four-turn conversations from researcher-defined scenario cards
-
-**Comparison**
-
-| Static RAG | Self-Improving RAG |
-| :--- | :--- |
-| Fixed official KB | Same official KB plus accepted experience memory |
-| No memory updates | Memory updates after Batch 1 and Batch 2 |
-| Same model, prompts, retrieval settings, cases, and order | Same controls |
-
-**Temporal protocol**
-
-`Batch 1 → Memory Update 1 → Batch 2 → Memory Update 2 → Batch 3`
-
-Memory from a case can only affect a later batch. All scenarios, links, labels, and evidence are frozen before Batch 1.
-
-### Visual direction
-
-Make the three-batch timeline the main visual. Put the static condition above it and the self-improving condition below it so the audience can see that only the memory policy changes.
+Show one memory update between the two batches, in the self-improving lane. Both conditions use identical transcripts, models, prompts, embeddings, KB and passage budget. Batch 2 answer keys are reserved for scoring.
 
 ### Speaker focus
 
-Explain why this design avoids data leakage and why the later cases are unseen variants rather than copies of earlier cases.
+Freeze both batches before the run. Show how different wording in a related Batch 2 case can reach the same official evidence through an anchor.
 
 ### Suggested time
 
@@ -308,34 +238,22 @@ Explain why this design avoids data leakage and why the later cases are unseen v
 
 ---
 
-## Slide 8 — Evaluation, Success Criteria, and Safety
-
-### Main message
-
-The evaluation measures both improvement and the risk that autonomous memory introduces new errors.
+## Slide 8 — Evaluation and Safety
 
 ### On the slide
 
-| Area | Metric | Target or interpretation |
-| :--- | :--- | :--- |
-| Diagnostic performance | Paired Diagnosis Accuracy by batch | At least one more correct case than static RAG in Batch 3 |
-| Repeated mistakes | Repeated Diagnostic Error Rate | At least one fewer repeated error than static RAG |
-| Retrieval | Evidence Hit Rate | Correct official evidence appears in the retrieved top-k |
-| Memory quality | Acceptance and contamination | Acceptance at least 80%; zero detected contamination |
-| Answer quality | RAGAS Faithfulness and Response Relevancy | Secondary signals; Faithfulness must not fall by more than 0.05 in Batch 3 |
+| Metric | What counts as a hit |
+| :--- | :--- |
+| Evidence Hit@2 (primary) | At least one expected passage reaches the diagnostic model |
+| Hit@5, rank, MRR | How far memory moves the expected passage among all 271 |
+| Diagnosis Accuracy | The predicted label matches the frozen gold diagnosis |
+| Harm | A control case gets worse on Hit@2 or diagnosis with memory |
 
-Show that every case is classified as **helped**, **harmed**, or **unchanged** by memory. A learning-curve chart will compare both conditions across the three batches.
-
-### Safety points
-
-- Synthetic text only; no personal data, credentials, images, or live streams
-- Immutable official KB kept separate from mutable experience memory
-- Complete routing, retrieval, validation, quarantine, cost, and token logs
-- Negative or flat results remain valid findings
+Report counts with denominators and paired per-case outcomes, with Batch 2 as the main comparison. Show accepted and quarantined anchor counts in the audit. Use synthetic text and keep the official KB fixed. Flat and negative outcomes are valid.
 
 ### Speaker focus
 
-Clarify that exact diagnosis labels and expected evidence IDs determine core correctness. RAGAS supports the analysis but does not act as the sole judge.
+Retrieval can improve while diagnosis stays the same. Present only measured results and explain gaps in any incomplete run.
 
 ### Suggested time
 
@@ -343,47 +261,15 @@ Clarify that exact diagnosis labels and expected evidence IDs determine core cor
 
 ---
 
-## Slide 9 — Feasibility, Work Plan, and Expected Output
-
-### Main message
-
-The project is deliberately constrained to an auditable prototype that can be completed in 30 hours and within a USD 20 API budget.
+## Slide 9 — Submission Plan and Offline Demo
 
 ### On the slide
 
-**Six-week Gantt chart**
-
-| Work package | W1 | W2 | W3 | W4 | W5 | W6 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Protocol and official KB | ● |  |  |  |  |  |
-| Dataset and batch design | ● | ● |  |  |  |  |
-| Static RAG and evaluation |  |  | ● |  |  |  |
-| Autonomous memory loop |  |  |  | ● |  |  |
-| Frozen sequential experiment |  |  |  |  | ● |  |
-| Analysis, report, and demo |  |  |  |  | ● | ● |
-| Reserve for rework | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ |
-
-The intentional overlaps are Week 1, where dataset design begins after the protocol is defined, and Week 5, where analysis starts as soon as the frozen experiment produces results. The core implementation remains sequential because the static baseline must work before the memory loop is integrated, and the system must be frozen before the measured experiment begins.
-
-**Constraints**
-
-- 27 planned hours plus 3 reserve hours
-- USD 20 API cap, including USD 4 reserved for RAGAS
-- Personal computer, OpenAI API, ChromaDB, Python or Jupyter, and structured validation
-
-**Expected output**
-
-- A working autonomous memory loop
-- An auditable comparison with static RAG
-- A learning curve and analysis of helped and harmed cases
+Show four milestones in order: freeze evidence and cases, run Static RAG, run the retrieval-memory comparison, and prepare the presentation and demo.
 
 ### Visual direction
 
-Use a native horizontal Gantt chart rather than a text-heavy weekly list. Give each work package one thin row, highlight the Week 2 dataset milestone, Week 4 autonomous-loop milestone, and Week 5 experimental milestone, and place the time and budget constraints in a small area below the chart. Avoid writing full task descriptions inside the bars.
-
-Close with the intended contribution:
-
-> The study will determine whether automatically generated, evidence-grounded experience memory improves later diagnosis, has no effect, or creates harmful feedback under controlled conditions.
+Use a short editable milestone flow. In the back-office demo, open a Batch 1 case and show the technician's evidence, the retrieval miss, the generated anchor, and the validation result. Then compare evidence and predictions for a related Batch 2 case. If using the existing chat to introduce the problem, use a synthetic example.
 
 ### Suggested time
 
@@ -409,16 +295,16 @@ Close with the intended contribution:
 
 ## Slide Count Rationale
 
-The expanded structure gives project scope, intended users and stakeholders, and data provenance their own space rather than hiding them inside denser methodology slides. If the presentation must remain strictly under nine minutes, shorten the literature examples and secondary metric explanations rather than removing the new coverage slides.
+The expanded structure gives project scope, intended users and stakeholders, and data provenance their own space rather than hiding them inside denser methodology slides. If the presentation must remain strictly under nine minutes, shorten the literature examples and audit details rather than removing the new coverage slides.
 
-Do not add a separate glossary slide. Define unfamiliar terms when they first appear, especially collective experience memory, retrieval memory, corrective memory, and RAGAS.
+Do not add a separate glossary slide. Define unfamiliar terms when they first appear, especially retrieval memory, expected evidence, and retrieval miss.
 
 ## Content to Keep Out of the Main Slides
 
 - The full list of eight related works and complete APA references
 - JSON examples and the complete memory schema
-- All six diagnosis-label definitions
-- Detailed formulas for every metric
+- The full candidate diagnosis catalog
+- Detailed scoring or validator implementation
 - Full risk register and contingency table
 - Complete budget breakdown by development activity
 - Product-level claims about customer satisfaction, ticket deflection, or operational savings

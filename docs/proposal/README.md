@@ -1,6 +1,6 @@
 # Project Proposal
 
-This directory (`docs/proposal/`) is the authoritative source for the current proposal. The proposal defines a 30-hour offline experiment on an autonomous feedback loop that converts evaluated Tuya smart-camera support interactions into collective experience memory and measures whether performance changes across successive unseen batches. The [archived NotebookLM note](../archive/proposal.md) is retained for historical reference and is not maintained alongside these sections.
+This directory is the authoritative source for the research proposal. The offline comparison tests whether validated retrieval memory from earlier Tuya smart-camera cases changes evidence retrieval or diagnosis on unseen cases. See the [revised submission scope](10-work-plan-expected-outcomes-and-references.md#revised-submission-scope) and the [archived NotebookLM note](../archive/proposal.md) for historical context.
 
 1. [Project Title and Selected Topic](01-project-title-and-selected-topic.md)
 2. [Background and Problem Significance](02-background-and-problem-significance.md)
@@ -16,24 +16,19 @@ This directory (`docs/proposal/`) is the authoritative source for the current pr
 ## Supporting Document
 
 - [Project Glossary](glossary.md)
+- [Public project report](../final-project.md)
 
 ## Confirmed Project Constraints
 
-- Project period: **October 3–November 14, 2026**.
-- Available effort: approximately **5 hours per week for six weeks (30 hours total)**.
-- Evaluation mode: controlled offline comparison with no live users.
-- Data source: synthetic two-agent conversations grounded in official Tuya support and developer documentation.
-- Primary system contribution: an autonomous feedback router, grounded Q&A generator, corrective-memory writer, validator, and shared vector collection.
-- Primary comparison: static RAG versus self-improving RAG over the same three sequential case batches.
-- Dataset size: 24 frozen cases in three batches of eight, with later cases containing unseen variants of earlier diagnostic patterns.
-- Evaluation: exact diagnosis scoring, evidence retrieval checks, and selected RAGAS metrics.
-- Planned work: 27 hours with 3 hours of reserve time.
-- Resources: personal computer, existing OpenAI API access, and a USD 20 API budget cap.
-- Required submission artifacts: proposal/report and offline demo; no packaged source-code repository is currently required.
-- No DSPy, prompt optimization, fine-tuning, live-user feedback, production deployment, or secondary experiment.
+- Submission deadline is **November 29, 2026 at 11:00 ICT (Bangkok)**. The original plan was six weeks and approximately 30 hours. The API cap remains USD 20.
+- Thirty frozen synthetic cases in three batches run offline in both conditions: eight Batch 1 sources, eight linked and four control Batch 2 cases, and eight linked and two control Batch 3 cases, over a fixed 271-row official Tuya FAQ KB.
+- A researcher acting as technician verifies each gold diagnosis and expected official passage before the run. The fixed KB contains all expected evidence.
+- After Batch 1 and Batch 2, a valid diagnosis with every expected passage missed triggers memory, whether or not the label is correct. Memory is cumulative, and validated anchors affect only the self-improving condition from the next batch, through a match threshold calibrated on development data.
+- The primary metric is paired Evidence Hit@2 on linked later-batch cases. Secondary metrics are Hit@5, expected-passage rank, and MRR, plus a harm check on control cases. Audit logs track memory creation, validation, and later use.
+- Deliverables are the presentation and offline back-office demo. Selected code may be adapted from Customer Support Agent.
+- Live customer feedback, corrective memory, RAGAS, prompt tuning, fine-tuning, and production deployment are outside the submission scope.
 
 ## Items to Confirm Before Implementation
 
-- Evidence supporting the practical problem statement.
-- Confirmation that the OpenAI API account can access the proposed pinned model.
-- Confirmation of Tuya documentation terms before any generated dataset is shared publicly.
+- Submission upload channel. The final report follows the midterm topics and will be prepared as HTML with PDF export.
+- Tuya documentation reuse terms before any public distribution.

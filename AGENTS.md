@@ -62,7 +62,7 @@ Before ending a substantive work session, verify that the context does not claim
 - Use relative links inside repository documentation.
 - Distinguish proposed targets from measured results. The experiment has not yet produced results.
 - Keep the project title brand-neutral. Tuya-compatible smart cameras are the bounded experimental domain, not part of the general title.
-- Keep schedules aligned with the six-week, approximately 30-hour plan.
+- Use the [proposal work plan](docs/proposal/10-work-plan-expected-outcomes-and-references.md) for the current deadline and milestones.
 - Run `git diff --check` before handing off documentation changes.
 - Review untracked files explicitly because they do not appear in a normal `git diff`.
 
@@ -75,3 +75,17 @@ Use concise imperative commit subjects, for example:
 - `feat: add static RAG baseline`
 
 Do not commit or push merely because a file was edited. Follow the user's explicit request for Git operations and report when changes remain local.
+
+## Agent skills
+
+### Issue tracker
+
+Track issues and specs as Local Markdown under `.scratch/`. See the [issue tracker guide](docs/agents/issue-tracker.md).
+
+### Triage labels
+
+Use the default statuses from the [triage label guide](docs/agents/triage-labels.md).
+
+### Domain docs
+
+Use the single-context layout described in the [domain documentation guide](docs/agents/domain.md).

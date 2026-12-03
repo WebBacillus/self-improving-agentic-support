@@ -1,159 +1,58 @@
 # AI Application Approach and System Development Framework
 
-## 6.1 AI Task and Selected Components
+## 6.1 Diagnostic Task
 
-The AI task is structured diagnosis over synthetic multi-turn Tuya smart-camera support cases. Each frozen conversation contains two to four turns and a gold diagnosis supported by official Tuya evidence.
+The input is a frozen synthetic support transcript. The diagnostic model reads that transcript and the official KB passages retrieved for it. It returns a permitted `diagnosis_id`, cited `evidence_ids`, and a brief reason. The evaluator retains the actual retrieved passage IDs independently of citations reported by the model.
 
-| Component | Selection | Purpose |
-| :--- | :--- | :--- |
-| Diagnostic and memory-writing model | `gpt-4.1-mini-2025-04-14` | Produce structured diagnoses, grounded query variations, and corrective instructions |
-| Embedding model | `text-embedding-3-small` | Embed KB passages, experience memory, and case queries |
-| Vector retrieval | ChromaDB | Maintain separate official-KB and collective-memory collections locally |
-| Structured validation | JSON Schema/Pydantic | Reject malformed generated outputs |
-| RAG evaluation | RAGAS | Measure Faithfulness and Response Relevancy |
-| Deterministic evaluation | Python/pandas | Score diagnosis labels, evidence hits, repeated errors, and memory acceptance |
-| Experiment interface | Python scripts or Jupyter notebook | Run and demonstrate the three-batch loop |
+The stack is Python, structured JSON validation, in-process exact cosine retrieval, and OpenAI. The diagnosis model is `gpt-4.1-mini-2025-04-14` at temperature 0. Retrieval uses `text-embedding-3-small` at 1,536 dimensions and supplies the top two official passages. KB passages are embedded once per run, and both conditions share those vectors. Selected code is adapted from `WebBacillus/customer-support-agent`, and each run records the source revision and runner hashes.
 
-Both experimental conditions use the same pinned model, prompt, official KB, embedding model, retrieval settings, case order, and structured output. The only experimental difference is whether accepted collective memory is available and updated between batches.
+## 6.2 Assumptions and Responsibilities
 
-The diagnostic response contains:
+1. **Researcher acting as technician.** For each synthetic case, the researcher defines the gold diagnosis, verifies the applicable official Tuya passage IDs, and records an exact supporting span for each reference before the run.
+2. **Complete benchmark KB.** All expected passages exist in the fixed official KB at the start. Preflight verifies the IDs and exact spans before Batch 1. A missing reference blocks the measured run and is recorded as a KB coverage gap.
+3. **Isolated answer key.** The diagnostic model sees the transcript and retrieved official passages. The evaluator and memory writer can use Batch 1 references after scoring. The writer receives only the source case and its verified evidence. Batch 2 references are reserved for evaluation.
+4. **Automatic update.** During the measured run, the feedback router, writer, and validator execute without per-item human approval. The researcher inspects the decisions and their evidence in the offline demo.
 
-```json
-{
-  "diagnosis_id": "MOTION_DETECTION_DISABLED",
-  "evidence_ids": ["kb-camera-04"],
-  "brief_reason": "Event recording is selected, but motion detection is disabled."
-}
-```
+## 6.3 Sequential Comparison
 
-## 6.2 End-to-End Architecture
+Freeze 30 cases before any benchmark call. Batch 1 holds eight source cases, one per diagnostic pattern. Batch 2 holds eight linked cases, each a new wording of one Batch 1 pattern, and four control cases with nearby problems that have no source. Batch 3 holds eight more linked cases, one per pattern, and two new controls. The controls test whether memory pulls in the wrong evidence. No benchmark case is sent to a model before the freeze. Two small pilot runs informed the choice of trigger, KB size, and metrics, and the protocol was extended to three batches before the final measured run.
 
 ```text
-                         ┌──────────────── Static RAG ────────────────┐
-[Frozen case batch] ────►│ Official KB retrieval → Diagnosis → Score │
-                         └─────────────────────────────────────────────┘
-                                   same cases and order
-                         ┌──────────── Self-Improving RAG ────────────┐
-[Frozen case batch] ────►│ KB + collective memory → Diagnosis → Score│
-                         └──────────────────────┬──────────────────────┘
-                                                ▼
-                                    [Automatic Feedback Router]
-                                      ├─ grounded success/retrieval gap
-                                      │       → Q&A/query anchors
-                                      ├─ evidence hit + wrong diagnosis
-                                      │       → corrective instruction
-                                      └─ unsupported/invalid
-                                              → quarantine
-                                                ▼
-                                     [Automatic Memory Validator]
-                                                ▼
-                               [Collective Experience Memory Update]
-                                                ▼
-                                     available to next batch only
+Static RAG          Batch 1: official KB  ──────────────────► Batch 2: official KB
+Self-Improving RAG  Batch 1: official KB  ─► Validate memory ─► Batch 2: official KB + retrieval memory
 ```
 
-## 6.3 Synthetic Conversation Generation
+Both conditions start with the same KB, case order, diagnosis model, prompt, embeddings, official-passage budget, and output schema. Only Self-Improving RAG can use accepted memory. Memory is cumulative: anchors written after Batch 1 are usable from Batch 2, and anchors written after Batch 2 are usable from Batch 3. Keep each batch's results as originally scored.
 
-Each case begins with a researcher-defined scenario card grounded in official Tuya documentation. The card contains a gold `diagnosis_id`, allowed facts, distractors, `expected_evidence_ids`, and an exact `gold_evidence_span`. Two isolated AI roles generate the dialogue:
+## 6.4 Feedback Routing After Batches 1 and 2
 
-1. **Customer Simulator:** knows the hidden scenario and reveals only allowed facts in natural customer language.
-2. **Support Interviewer:** sees only the conversation and asks one neutral diagnostic question per turn; it cannot see the answer or propose a diagnosis.
+| Observed outcome | Recorded decision |
+| :--- | :--- |
+| Valid diagnosis, correct or incorrect, and no expected passage in the supplied passages | Confirm a retrieval miss against the frozen references and generate query anchors |
+| Valid incorrect diagnosis with expected evidence retrieved | Log for analysis of evidence use |
+| Correct diagnosis with an evidence hit | Record both scores and skip memory generation |
+| Invalid diagnosis or failed execution | Log the failure and skip memory generation |
 
-The transcript is reviewed against the scenario card and frozen before any experiment begins. Neither simulator receives collective memory.
-
-## 6.4 Experimental Conditions and Sequential Protocol
-
-Twenty-four cases are frozen into three batches of eight. Later batches contain new wording and surface details but predefined links to selected diagnostic patterns from earlier batches.
-
-### Condition A: Static RAG
-
-- Processes Batch 1, Batch 2, and Batch 3 using only the fixed official KB.
-- Never writes or retrieves experience memory.
-
-### Condition B: Self-Improving RAG
-
-- Starts Batch 1 with the same official KB and an empty experience-memory collection.
-- After a batch is fully scored, routes each interaction and generates candidate memory automatically.
-- Makes accepted items available only to the next batch; it never rescores the batch that created them.
-
-This preserves temporal ordering:
+The route keys on missed evidence alone, because the study measures retrieval: a label chosen from a closed set can be correct without the supporting passage. The logs also support investigating other contributing factors.
 
 ```text
-Batch 1 → Update 1 → Batch 2 → Update 2 → Batch 3 → Final analysis
+Technician reference verified against the frozen KB
+  ├─ Expected passage absent from the KB → Block preflight and record a KB gap
+  └─ Reference present → Score the Batch 1 diagnosis and saved retrieval results
+       ├─ All expected passages missed (any valid diagnosis) → Write and validate anchors
+       │    ├─ Pass → Publish to retrieval memory for Batch 2
+       │    └─ Fail → Quarantine with the reason
+       └─ Other results → Log only
 ```
 
-## 6.5 Automated Evaluation and Feedback Routing
+## 6.5 Memory Generation and Validation
 
-The router uses three signal groups:
+Generate alternative phrasings from the Batch 1 customer's description. Each candidate stores its source case ID, query variation, expected evidence ID, and exact supporting span. A query anchor is a searchable pointer to the original passage. The writer requests three anchors per expected passage with up to 2,000 output tokens. It gets one automatic retry per source case, and every attempt is logged with its status and any incomplete-response details.
 
-1. **Task outcome:** exact match between predicted and gold `diagnosis_id`.
-2. **Retrieval outcome:** whether the retrieved top-k passages include an `expected_evidence_id`.
-3. **RAGAS quality:** Faithfulness and Response Relevancy for the final answer.
+For example, an anchor about live view working but event clips being absent could link to a verified passage about motion detection and event recording. The validator checks required fields, confirms the evidence ID is among that case's expected IDs, matches the span to the frozen KB text, and checks for duplicates. Log rejected candidates and their reasons in quarantine.
 
-RAGAS is not the sole source of truth. Gold labels and evidence identifiers determine correctness and retrieval outcome; RAGAS supplies secondary quality information.
+## 6.6 Later Retrieval and Offline Demo
 
-| Observed Outcome | Route | Improvement Action |
-| :--- | :--- | :--- |
-| Correct diagnosis, evidence hit, and Faithfulness ≥ 0.80 | Grounded success | Generate two or three query variations linked to the same official answer/evidence |
-| Wrong diagnosis and expected evidence missing | Retrieval gap | Generate grounded query variations that bridge the case wording to the correct KB passage |
-| Wrong diagnosis although expected evidence was retrieved | Reasoning failure | Generate a structured corrective instruction |
-| Invalid output, unsupported evidence, or failed validation | Unsafe candidate | Quarantine; do not update memory |
+For each Batch 2 case, base retrieval searches the same fixed KB in both conditions. In Self-Improving RAG, an anchor matches when its cosine similarity to the transcript query is at least 0.49. The threshold is calibrated on separate development pairs before any benchmark call. A matching anchor's linked passage scores the higher of its own similarity and the anchor's. Passage IDs are deduplicated, ties break by passage ID, and the top two official passages go to the diagnostic model. Record whether each passage came from base retrieval, memory, or both.
 
-## 6.6 Collective Experience Memory
-
-### Retrieval-Memory Item
-
-```json
-{
-  "memory_type": "retrieval_anchor",
-  "query_variations": [
-    "กล้องแจ้งเตือนแต่ไม่มีคลิปย้อนหลัง",
-    "มี motion notification แต่ไม่พบ event recording"
-  ],
-  "diagnosis_id": "MOTION_DETECTION_DISABLED",
-  "evidence_ids": ["kb-camera-04"],
-  "evidence_span": "...exact text from the supplied KB passage..."
-}
-```
-
-### Corrective-Memory Item
-
-```json
-{
-  "memory_type": "corrective_instruction",
-  "applicability_conditions": ["event recording is selected", "no event video exists"],
-  "misleading_cue": "missing video may appear to indicate SD-card failure",
-  "incorrect_diagnosis": "SD_CARD_FORMAT_OR_FAILURE",
-  "preferred_diagnosis": "MOTION_DETECTION_DISABLED",
-  "corrective_rule": "Check motion detection before attributing missing event video to the SD card.",
-  "evidence_ids": ["kb-camera-04"],
-  "evidence_span": "...exact text from the supplied KB passage..."
-}
-```
-
-Synthetic answers are not allowed to become independent facts. Every retrieval anchor points to an existing official passage, and every corrective rule must use a supplied evidence span.
-
-## 6.7 Automatic Memory Validation
-
-A candidate is accepted only if all checks pass:
-
-1. JSON schema and required fields are valid.
-2. Diagnosis labels belong to the frozen label set.
-3. Every `evidence_id` exists in the supplied official KB context.
-4. `evidence_span` exactly occurs in that KB passage.
-5. Query variations do not contain a conflicting diagnosis.
-6. A similarity check does not flag the candidate as a near-duplicate of an existing item.
-
-Rejected items and reasons are written to a quarantine log. No human approves individual items during the loop. The researcher may inspect logs after the complete experiment but may not edit memory and rerun selected batches.
-
-## 6.8 Experimental Controls
-
-- Freeze all scenarios, batches, prompts, thresholds, and labels before Batch 1.
-- Use identical model and retrieval settings for both conditions.
-- Update memory only between batches and only in the self-improving condition.
-- Save raw outputs, retrieved IDs, RAGAS inputs and scores, generated candidates, validator decisions, token usage, and configuration values.
-- Do not tune thresholds or prompts after viewing Batch 2 or Batch 3 results.
-
-## 6.9 Development Process
-
-The project follows a reduced CRISP-DM-style process: define the protocol, prepare the frozen KB and cases, implement static RAG, implement the autonomous memory loop, run the sequential comparison once, and report positive, negative, and neutral outcomes.
+The offline back-office view shows the researcher's reference evidence, the Batch 1 retrieval result, why the router chose the case, the generated anchor and validation decision, and the paired Batch 2 evidence and diagnoses. See [evaluation](08-kpis-and-success-metrics.md) for scoring.

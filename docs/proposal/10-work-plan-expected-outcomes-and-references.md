@@ -1,82 +1,36 @@
 # Work Plan, Expected Outcomes, and References
 
-## Work Plan: October 3–November 14, 2026
+## Revised Submission Scope
 
-The project is limited to approximately five hours per week for six weeks. Planned work uses 27 hours, with 3 hours reserved for delays and rework.
+The submission deadline is **November 29, 2026 at 11:00 ICT (Bangkok)**. The original six-week plan ran from October 3 to November 14, 2026 and budgeted 27 hours of work plus 3 hours of reserve. That plan provides the original effort estimate. The current handoff follows the smaller milestones below. The **USD 20 API cap** remains in effect.
 
-The implementation runs on the researcher's personal computer with an existing OpenAI API key. API expenditure is capped at **USD 20**:
-
-| Cost Area | Cap |
-| :--- | ---: |
-| Synthetic dialogue generation | USD 4 |
-| Development and debugging | USD 4 |
-| Three-batch diagnosis and memory generation | USD 5 |
-| RAGAS evaluation | USD 4 |
-| Reserve | USD 3 |
-
-Usage is logged after each phase. If the cap is at risk, pilot calls are reduced before the frozen sequential comparison is changed.
-
-| Week | Date Range | Work Package | Work | Reserve | Deliverable |
-| :--- | :--- | :--- | ---: | ---: | :--- |
-| 1 | Oct 3–10 | Build the attributed Tuya camera KB; freeze labels, batch protocol, routes, schemas, thresholds, and metrics | 4.5 h | 0.5 h | Frozen experimental protocol and KB |
-| 2 | Oct 10–17 | Generate and manually validate 24 conversations; assign three batches and predefined cross-batch pattern links | 4.5 h | 0.5 h | Frozen dataset **(Milestone 1)** |
-| 3 | Oct 17–24 | Implement static RAG, structured diagnosis, deterministic scoring, and selected RAGAS metrics | 4.5 h | 0.5 h | Static end-to-end run on pilot cases |
-| 4 | Oct 24–31 | Implement feedback router, grounded Q&A generation, corrective writer, validator, quarantine, and memory retrieval | 4.5 h | 0.5 h | Working autonomous loop **(Milestone 2)** |
-| 5 | Oct 31–Nov 7 | Freeze code and run both conditions through the three sequential batches once | 4.5 h | 0.5 h | Results, memory audit log, and learning curve **(Milestone 3)** |
-| 6 | Nov 7–14 | Analyze helped/harmed cases, document limitations, and prepare report and offline demo | 4.5 h | 0.5 h | Final report and demonstration **(Milestone 4)** |
-
-## Six-Week Gantt View
-
-| Activity | W1 | W2 | W3 | W4 | W5 | W6 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Protocol and KB | ● |  |  |  |  |  |
-| Dataset and batch design | ● | ● |  |  |  |  |
-| Static RAG and RAGAS |  |  | ● |  |  |  |
-| Autonomous memory loop |  |  |  | ● |  |  |
-| Frozen sequential experiment |  |  |  |  | ● |  |
-| Analysis, report, and demo |  |  |  |  | ● | ● |
-| Reserved recovery time | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ |
-
-## Priority Order and Stop Rules
-
-1. Valid frozen KB, cases, and temporal links.
-2. Working static RAG and deterministic diagnosis scoring.
-3. Automatic corrective-memory route and validation.
-4. Grounded Q&A/query-anchor route.
-5. RAGAS Faithfulness and Response Relevancy.
-6. Qualitative analysis and presentation polish.
-
-If implementation overruns, reduce generated query variations from three to two and run only RAGAS Faithfulness before removing any temporal control or validator. Do not add another model, retrieval framework, UI, prompt optimizer, or live feedback source.
+| Priority | Work | Evidence for the handoff |
+| :--- | :--- | :--- |
+| 1 | Prepare the official KB and freeze 30 cases, references, and three batches | Preflight confirms that every expected passage is an approved KB row and that each exact span exists in it |
+| 2 | Run Static RAG with structured diagnosis and deterministic scoring | Case-level retrieved IDs, predictions, and scores |
+| 3 | Add the retrieval-only feedback loop, calibrate the match threshold on development data, and run both conditions | Calibration artifact, Batch 1 route and validation log, and paired Batch 2 outcomes |
+| 4 | Prepare the presentation and offline back-office demo | A trace from researcher-provided evidence to memory use and the Batch 2 comparison |
 
 ## Contingency Plan
 
 | Risk | Response |
 | :--- | :--- |
-| Synthetic cases are repetitive or unsupported | Reject and regenerate them before the experiment; never modify batches after Batch 1 begins |
-| Batch 1 produces too few useful signals | Use the predefined challenging scenarios and report the observed route counts without post-hoc case replacement |
-| Validator rejects most generated memory | Report the low acceptance result; do not relax thresholds after seeing later-batch performance |
-| RAGAS cost or runtime is higher than expected | Retain Faithfulness for all cases and limit Response Relevancy before changing core task metrics |
-| Structured generation fails | Retry once with the identical input; quarantine persistent failures |
-| Vector-store setup consumes excess time | Use local ChromaDB similarity search without reranking |
-| Autonomous memory harms performance | Preserve and analyze the negative result rather than tuning after the later batches |
+| A reference is absent from the KB | Fix the benchmark before freezing and running it. Record an unexpected missing reference as a KB gap |
+| Batch 1 finds no qualifying retrieval misses | Report the trigger count and the empty memory store |
+| Generated anchors fail validation | Quarantine them and preserve the rejection reasons |
+| Batch 2 results are flat or negative | Preserve and report the observed results |
+| The measured run is incomplete at handoff | Label any illustrative demo as such and report which results are available |
 
 ## Expected Outputs
 
-1. A small attributed Tuya smart-camera KB and a frozen 24-case, three-batch synthetic dataset.
-2. Static and self-improving diagnostic RAG conditions.
-3. An autonomous feedback router with grounded Q&A generation and corrective-memory generation.
-4. An automatic validator, quarantine log, and auditable collective experience-memory collection.
-5. A reproducible evaluation containing Diagnosis Accuracy, Repeated Error Rate, Evidence Hit Rate, memory metrics, and selected RAGAS scores.
-6. A learning-curve chart and helped/harmed case analysis.
-7. A proposal/report and offline demonstration; implementation code is retained locally but is not a separate required submission artifact.
+1. An attributed official KB and 30 frozen synthetic cases with technician-verified reference evidence.
+2. Static and self-improving diagnostic RAG runs with one automatic Batch 1 memory update.
+3. A case-level comparison of Evidence Hit@2, Hit@5, and expected rank, with a control-case harm check and candidate, validation, and quarantine logs.
+4. A presentation and an offline back-office demonstration of the human preparation, automatic update, and later retrieval.
 
 ## Expected Outcome
 
-The project will demonstrate a complete offline self-improvement cycle and determine whether automatically accumulated experience memory improves later unseen batches, remains neutral, or introduces harmful feedback. A flat or negative result remains valid because it reveals limitations of autonomous memory construction.
-
-## Expected Impact
-
-The project will provide preliminary evidence about whether feedback-driven collective memory merits further investigation for smart-camera support RAG. It does not claim production readiness, autonomous customer resolution, cost savings, or statistical generalizability.
+The study tests whether evidence-linked query anchors improve retrieval on unseen support cases and whether any retrieval change is accompanied by a change in diagnosis. Results are limited to the frozen benchmark and run configuration.
 
 ## References (APA 7th Edition)
 

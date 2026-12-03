@@ -2,275 +2,168 @@
 
 ## การใช้งาน
 
-- สคริปต์นี้เขียนสำหรับสไลด์ทั้งหมด 10 หน้า รวมปก
-- เวลารวมเป้าหมายของฉบับเต็มประมาณ 11 นาที 15 วินาที
-- ข้อความในเครื่องหมาย `[ ]` เป็นคำสั่งสำหรับผู้พูดและไม่ต้องอ่านออกเสียง
-- ไม่จำเป็นต้องท่องทุกคำ สามารถใช้เป็นแนวทางเพื่อรักษาลำดับและเวลา
-- คำว่า **RAG** สามารถออกเสียงว่า “แร็ก” และ **RAGAS** สามารถออกเสียงว่า “รากัส”
+- บทพูดชุดนี้ใช้กับ `presentation/deck.html` ในชุดไฟล์ประเมินส่วนตัว ซึ่งมี 24 สไลด์ ส่วนหลักคือสไลด์ 1–12 พูดรวม **9 นาที** และเหลือเวลาสำรองในกรอบ 10 นาที ส่วนสไลด์ 13–24 เป็น appendix ไว้ตอบคำถาม
+- ตัวเลขทุกตัวมาจาก `artifacts/paired-run-v4/summary.json`
+- ประโยคสั้น และพูดสไลด์ละหนึ่งประเด็น ตัวเลขในวงเล็บหลังเวลาคือเวลารวมสะสม
 
----
+## สไลด์ 1 · Project Title and Selected Topic · Autonomous Feedback-Driven Collective Experience Memory for Self-Improving Diagnostic RAG
 
-## Slide 0 — Cover
+**เวลา:** 15 วินาที (รวม 0:15)
 
-**เวลาเป้าหมาย: 20 วินาที**
+สวัสดีครับ โปรเจกต์นี้ถามว่า RAG สำหรับงานซัพพอร์ตจะเรียนรู้หาหลักฐานที่เคยพลาดได้เองไหม โดยไม่ต้องเทรนโมเดลใหม่
 
-### Speaker notes
+## สไลด์ 2 · Agenda · Agenda: the ten required topics
 
-สวัสดีครับ วันนี้ผมจะนำเสนอ proposal เรื่อง Autonomous Feedback-Driven Collective Experience Memory for Self-Improving Diagnostic RAG ครับ
+**เวลา:** 15 วินาที (รวม 0:30)
 
-คำถามหลักของโครงการนี้คือ เราจะทำให้ระบบ RAG เรียนรู้บทเรียนจากเคสซัพพอร์ตที่ผ่านมาโดยอัตโนมัติ แล้วนำบทเรียนนั้นไปลดการวินิจฉัยผิดซ้ำในเคสใหม่ได้หรือไม่ โดยที่ไม่ต้องเทรนโมเดลใหม่ครับ
+เด็คนี้เดินตาม 10 หัวข้อของไกด์ไลน์ ส่วนรายละเอียดอยู่ใน appendix ครับ
 
-### Transition
+## สไลด์ 3 · Background and Problem Significance · Customers and FAQs use different words
 
-ก่อนอธิบายวิธีที่เสนอ ผมขอเริ่มจากปัญหาของ RAG แบบปกติก่อนครับ
+**เวลา:** 55 วินาที (รวม 1:25)
 
----
+ปัญหาคือลูกค้ากับ FAQ ใช้คำไม่เหมือนกัน ลูกค้าบอกว่า "เปลี่ยน Wi-Fi ใหม่ ชื่อและรหัสไม่เหมือนเดิม" แต่ FAQ ใช้หัวข้อ "อุปกรณ์ต้อง pair ใหม่หรือไม่"
 
-## Slide 1 — Repeated Diagnostic Errors in Static RAG
+ระบบค้นปกติจัด FAQ ที่ถูกไว้อันดับ 39 จาก 271 ฉบับ แต่โมเดลอ่านได้แค่ 2 อันดับแรก
 
-**เวลาเป้าหมาย: 1 นาที**
+เราเลือกกล้อง เพราะเป็นกลุ่มที่ทำรายได้สูงสุดในตลาด smart home ไทยครับ
 
-### Speaker notes
+## สไลด์ 4 · Project Objectives and Research Questions · Two research questions
 
-RAG แบบปกติสามารถค้นข้อมูลจาก knowledge base แล้วส่งข้อมูลนั้นให้ language model ใช้ประกอบคำตอบได้ แต่ตัวระบบไม่ได้เก็บบทเรียนจากผลของบทสนทนาแต่ละครั้งโดยอัตโนมัติครับ
+**เวลา:** 35 วินาที (รวม 2:00)
 
-ปัญหานี้เห็นได้ชัดในงานวิเคราะห์อาการเสียของกล้องสมาร์ตโฮม เพราะข้อมูลสำคัญมักกระจายอยู่หลายช่วงของบทสนทนา เช่น ผู้ใช้เปลี่ยน Wi-Fi หรือไม่ กล้องมองภาพสดได้หรือไม่ การตรวจจับความเคลื่อนไหวเปิดอยู่หรือเปล่า หรือ cloud storage ผูกอยู่กับบัญชีใด
+คำถามมีสองข้อ RQ1: วงจรอัตโนมัติสร้าง memory ที่ตรวจสอบได้ไหม RQ2: memory ช่วยให้หลักฐานที่ถูกต้องไปถึงโมเดลในเคสใหม่ได้มากขึ้นไหม โดยไม่ทำให้เคสอื่นแย่ลงครับ
 
-นอกจากนี้ ผู้ใช้สองคนอาจอธิบายปัญหาเดียวกันด้วยคำที่ต่างกันมาก หาก static RAG ค้นเอกสารที่เกี่ยวข้องไม่เจอในครั้งแรก มันก็ไม่มี mechanism ที่นำความผิดพลาดนั้นไปช่วยเคสถัดไป ดังนั้นจึงอาจวินิจฉัยผิดแบบเดิมซ้ำอีกครับ
+## สไลด์ 5 · AI Application Approach and System Development Framework · Idea: turn each miss into a search pointer
 
-[ชี้ภาพเคสสองเคสด้านขวา]
+**เวลา:** 45 วินาที (รวม 2:45)
 
-เหตุผลที่เลือก smart-camera support เป็นโดเมนทดลองคือ กลุ่ม Security and Access Controls คิดเป็น 36.32 เปอร์เซ็นต์ของรายได้ตลาด smart home ในประเทศไทยปี 2024 และเป็นกลุ่มที่มีสัดส่วนสูงที่สุดตามข้อมูลของ Grand View Research ครับ อย่างไรก็ตาม ตัวเลขนี้ครอบคลุมผลิตภัณฑ์ security และ access control ทั้งกลุ่ม ไม่ได้หมายความว่ากล้องอย่างเดียวคิดเป็น 36.32 เปอร์เซ็นต์ของยอดซื้อ
+ไอเดียคือเปลี่ยนเคสที่พลาดให้เป็นตัวชี้ทาง หรือ query anchor
 
-โครงการนี้จึงทดสอบว่า external experience memory จะช่วยลดการทำผิดซ้ำในเคสจำลองของโดเมนที่มีความสำคัญนี้ได้หรือไม่ครับ
+agent เขียนประโยคแบบที่ลูกค้าคนอื่นอาจพูด แล้วผูกไว้กับ FAQ ทางการที่ช่างยืนยันแล้ว anchor เป็นแค่ตัวชี้ โมเดลยังอ่านข้อความทางการเหมือนเดิมครับ
 
-### Transition
+## สไลด์ 6 · AI Application Approach and System Development Framework · An automatic update after each batch
 
-ก่อนดูวิธีแก้ ผมขอกำหนดขอบเขตว่าโครงการนี้สร้างเพื่อใคร และใครบ้างที่เกี่ยวข้องครับ
+**เวลา:** 55 วินาที (รวม 3:40)
 
----
+แต่ละเคสค้น 2 อันดับแรก แล้วโมเดลวินิจฉัย ถ้าไม่มีหลักฐานที่ถูกเลย router ส่งเคสให้ writer เขียน anchor แล้ว validator ตรวจ ID ข้อความอ้างอิงแบบตรงตัวอักษร และการซ้ำ
 
-## Slide 2 — Project Scope and Boundaries
+อัปเดตหลัง Batch 1 และหลัง Batch 2 memory สะสมไปเรื่อย ๆ และไม่มีคนอนุมัติทีละรายการครับ
 
-**เวลาเป้าหมาย: 55 วินาที**
+## สไลด์ 7 · AI Application Approach and System Development Framework · 7 · Required Data and Data Sources · Same cases, two systems, three batches
 
-### Speaker notes
+**เวลา:** 50 วินาที (รวม 4:30)
 
-[ชี้กรอบ In Scope และ Out of Scope]
+มี 3 batch: B1 เป็นเคสต้นทาง 8 เคส ส่วน B2 และ B3 เป็นเคสเดิมแต่ใช้คำใหม่ batch ละ 8 เคส และมีเคสควบคุมกรอบสีส้มไว้เช็ก harm
 
-สิ่งที่อยู่ในขอบเขตคือการทดลองแบบ offline ด้วยบทสนทนาจำลอง การเปรียบเทียบ Static RAG กับ Self-Improving RAG และวงจรอัตโนมัติสำหรับสร้าง ตรวจ และกัก memory ที่ไม่ผ่านเกณฑ์ครับ
+ข้อมูลคือ FAQ ทางการ 271 ฉบับ และเคสสังเคราะห์ 30 เคสที่ช่างตรวจและล็อกไว้ก่อนรันครับ
 
-สิ่งที่อยู่นอกขอบเขตคือผู้ใช้จริง การเชื่อมต่อกล้อง การสั่งงานบัญชี การนำระบบขึ้น production การ fine-tune และการอ้างผลด้าน customer satisfaction หรือลดต้นทุน
+## สไลด์ 8 · Key Performance Indicators and Success Metrics · Evidence found: 4/16 → 12/16
 
-การจำกัดขอบเขตแบบนี้ช่วยให้เราแยกผลของ memory policy ได้ชัด และทำงานให้เสร็จภายในประมาณ 30 ชั่วโมงครับ ผลลัพธ์จึงเป็นหลักฐานจาก controlled experiment ไม่ใช่ข้อสรุปว่าระบบพร้อมใช้งานจริง
+**เวลา:** 65 วินาที (รวม 5:35)
 
-### Transition
+ตัววัดหลักคือ Hit@2 คือ FAQ ที่ถูกอยู่ใน 2 อันดับที่โมเดลอ่านหรือไม่
 
-เมื่อขอบเขตชัดแล้ว ต่อไปคือใครจะใช้ผลลัพธ์ของงานนี้ และ stakeholder แต่ละกลุ่มเกี่ยวข้องอย่างไรครับ
+ผลคือ Hit@2 เพิ่มจาก 4 เป็น 12 ใน 16 เคส B2 จาก 2 เป็น 5 ใน 8 และ B3 จาก 2 เป็น 7 ใน 8 มีเคสที่ดีขึ้น 8 เคส และไม่มีเคสแย่ลงครับ
 
----
+## สไลด์ 9 · Key Performance Indicators and Success Metrics · Memory pulls the right FAQ up
 
-## Slide 3 — Intended Users and Stakeholder Roles
+**เวลา:** 50 วินาที (รวม 6:25)
 
-**เวลาเป้าหมาย: 45 วินาที**
+อันดับของ FAQ ที่ถูกขยับขึ้นชัดเจน เช่น 39 เป็น 1, 25 เป็น 2 และ 15 เป็น 1 ค่า MRR เพิ่มจาก 0.276 เป็น 0.705 ครับ
 
-### Speaker notes
+## สไลด์ 10 · Key Performance Indicators and Success Metrics · The loop ran twice and memory grew to 27 anchors
 
-ผู้ใช้งานของผลลัพธ์โครงการมีสามกลุ่มครับ นักวิจัยหรือนักศึกษาต้องการการทดลองที่ทำซ้ำได้ พร้อมข้อมูลและผลลัพธ์ อาจารย์หรือ reviewer ต้องการหลักฐานที่แยกผลของ memory intervention ได้ชัดเจน และ AI หรือ support practitioner อาจใช้ audit logs และ failure cases เพื่อศึกษาต่อว่าระบบลักษณะนี้ช่วยหรือสร้างความเสี่ยงเมื่อใด
+**เวลา:** 50 วินาที (รวม 7:15)
 
-[ชี้ stakeholder map]
+ตอบ RQ1 ครับ หลัง B1 ได้ anchor 18 ประโยค หลัง B2 ได้เพิ่ม 9 รวม 27 ทั้งหมดผ่านการตรวจ
 
-ผู้วิจัยเป็นผู้พัฒนาและรายงานผล อาจารย์เป็นผู้ประเมินความเข้มงวด ทีม support หรือ practitioner เป็นผู้ที่อาจใช้ผลในอนาคต ส่วนเจ้าของเอกสารสาธารณะเป็น source-rights holder ที่เราต้องอ้างอิงและเคารพเงื่อนไขการใช้งานครับ
+anchor ที่สร้างหลัง B2 ช่วย B3 ได้จริง เช่นเคส QR แสดงว่าระบบเรียนรู้สะสมได้
 
-ลูกค้าหรือ end user ไม่ได้เป็น participant ของงานนี้ และทีม support ก็เป็นเพียง potential beneficiary ไม่ใช่กลุ่มที่เรานำมาทดลองครับ
+## สไลด์ 11 · Ethics, Privacy, Security, and Responsible AI · Controls: 0 of 6 harmed
 
-### Transition
+**เวลา:** 50 วินาที (รวม 8:05)
 
-ต่อไปคือฐานงานวิจัยและช่องว่างที่โครงการต้องการตอบครับ
+เคสควบคุมทั้ง 6 เคสไม่มีเคสไหนแย่ลง
 
----
+มีผลข้างเคียงหนึ่งจุด ในเคส HUAWEI มี anchor ของ Samsung ข้ามมา ทำให้อันดับตกจาก 4 เป็น 5 แต่ Hit@2 ไม่เปลี่ยน เราจึงรายงานไว้ตรง ๆ ครับ
 
-## Slide 4 — Research Foundations and Remaining Gap
+## สไลด์ 12 · Work Plan, Expected Outcomes, and References · Takeaways
 
-**เวลาเป้าหมาย: 1 นาที 20 วินาที**
+**เวลา:** 55 วินาที (รวม 9:00)
 
-### Speaker notes
+สรุปสามข้อครับ
 
-งานที่เกี่ยวข้องสามารถแบ่งได้เป็นสามกลุ่มหลักครับ
+1. วงจรทำงานได้จริง ได้ 27 anchor โดยไม่มีคนอยู่ในลูป
+2. ช่วย retrieval ชัดเจน 4 เป็น 12 ใน 16 และไม่ทำร้ายเคสควบคุม
+3. ขั้นต่อไปคือเพิ่มจำนวนเคส ใช้ข้อมูลซัพพอร์ตจริง และกันไม่ให้ anchor ข้ามรูปแบบปัญหา
 
-กลุ่มแรกคือ RAG และ query generation งาน RAG ของ Lewis และงาน doc2query แสดงให้เห็นว่าเราสามารถดึงข้อมูลภายนอกมาใช้ และสามารถสร้างรูปแบบคำถามเพิ่มเติมเพื่อช่วยลดช่องว่างระหว่างภาษาของผู้ใช้กับภาษาที่อยู่ในเอกสารได้ แต่ knowledge source โดยทั่วไปยังคงเป็นแบบ static ครับ
+ข้อจำกัดอยู่ใน appendix ขอบคุณครับ
 
-กลุ่มที่สองคือ Reflexion, MemoryBank และ ExpeL งานเหล่านี้แสดงให้เห็นว่า agent สามารถเก็บ feedback หรือประสบการณ์ในรูปภาษา แล้วนำกลับมาใช้กับงานภายหลังโดยไม่ต้องแก้ model weights ได้ อย่างไรก็ตาม งานเหล่านี้ยังไม่ได้ทดสอบวงจรขนาดเล็กที่เน้นการวินิจฉัยปัญหา customer support ข้ามหลายเคสแบบที่โครงการนี้สนใจครับ
+## สไลด์ 13 · Supporting detail for the required topics · Appendix
 
-กลุ่มสุดท้ายคือ self-correction และการประเมิน RAG งาน survey ของ Kamoi ชี้ว่าการให้โมเดลแก้ตัวเองโดยไม่มี external feedback ที่น่าเชื่อถือนั้นยังไม่แน่นอน ส่วน RAGAS ช่วยประเมินคุณภาพด้านความสอดคล้องกับหลักฐานและความตรงประเด็นได้
+ใช้ตอบคำถามเท่านั้น ไม่จับเวลา: ใช้นำทางไปยัง A1–A11 ตามคำถาม
 
-ช่องว่างที่ผมสนใจจึงเป็นการรวมองค์ประกอบเหล่านี้ให้เป็น autonomous loop ที่ตรวจสอบย้อนหลังได้ และมีคำถามวิจัยสองข้อครับ
+## สไลด์ 14 · Scope, Target Users, and Stakeholders · A1 · Scope
 
-ข้อแรก ระบบสามารถเปลี่ยนผลจากบทสนทนาที่ประเมินแล้วให้เป็น collective experience memory ที่มีหลักฐานรองรับ โดยไม่มี human approval ระหว่าง loop ได้หรือไม่
+ใช้ตอบคำถามเท่านั้น ไม่จับเวลา: ทำแบบ offline เท่านั้น ไม่มีลูกค้าจริง ไม่ fine-tune ไม่ปรับ prompt
 
-ข้อสอง memory ที่สะสมหลังแต่ละ batch ช่วยให้การวินิจฉัยเคสใหม่ดีขึ้นกว่า static RAG หรือไม่ครับ
+## สไลด์ 15 · Scope, Target Users, and Stakeholders · A2 · Target users and stakeholders
 
-### Transition
+ใช้ตอบคำถามเท่านั้น ไม่จับเวลา: ผู้ใช้ผลงานคือกรรมการและผู้ปฏิบัติงานซัพพอร์ต ส่วนทีมซัพพอร์ตเป็นผู้ได้ประโยชน์ในอนาคต
 
-ต่อไปเป็นส่วนสำคัญที่สุดของโครงการ คือระบบจะสร้าง memory ขึ้นมาอย่างไรครับ
+## สไลด์ 16 · Related Work and Literature Review · A3 · Related work and the gap
 
----
+ใช้ตอบคำถามเท่านั้น ไม่จับเวลา: ต่อยอดจาก RAG, doc2query, Reflexion, ExpeL และ MemoryBank gap ที่ปิดคือ feedback ภายนอกที่ตรวจสอบได้ ตาม Kamoi et al.
 
-## Slide 5 — Autonomous Feedback and Collective Experience Memory
+## สไลด์ 17 · Ethics, Privacy, Security, and Responsible AI · A4 · Ethics, privacy, security, responsible AI
 
-**เวลาเป้าหมาย: 1 นาที 45 วินาที**
+ใช้ตอบคำถามเท่านั้น ไม่จับเวลา: ข้อมูลสังเคราะห์ ไม่มี key ใน repo ล็อกคำตอบด้วย hash และรายงานตามจริงโดยไม่รันซ้ำ
 
-### Speaker notes
+## สไลด์ 18 · Work Plan, Expected Outcomes, and References · A5 · Planned work plan
 
-[ไล่ตามแผนภาพจากต้นทาง]
+ใช้ตอบคำถามเท่านั้น ไม่จับเวลา: แผน 6 สัปดาห์ตาม proposal 27 ชั่วโมงบวกสำรอง 3 และงบ API 20 ดอลลาร์ สไลด์นี้คือแผน ไม่ใช่วันที่ทำจริง
 
-เมื่อมี support case เข้ามา ระบบจะค้นทั้ง official knowledge base และ experience memory ที่มีอยู่ จากนั้นโมเดลจะส่งคำตอบในรูปแบบที่กำหนดไว้ เช่น diagnosis ID หลักฐานที่ใช้ และเหตุผลแบบสั้นครับ
+## สไลด์ 19 · Work Plan, Expected Outcomes, and References · A6 · Expected outcomes, delivered
 
-หลังจากนั้น ระบบจะเปรียบเทียบ diagnosis กับ gold label ตรวจว่าดึง expected evidence มาได้หรือไม่ และใช้ RAGAS เป็นสัญญาณเสริมสำหรับคุณภาพของคำตอบ ผลเหล่านี้จะถูกส่งไปยัง automatic feedback router เพื่อเลือก action ที่เหมาะสมครับ
+ใช้ตอบคำถามเท่านั้น ไม่จับเวลา: ส่งมอบครบ 4 ข้อ
 
-ถ้าระบบตอบผิดเพราะค้นหลักฐานที่ควรใช้ไม่เจอ เราจะจัดเป็น retrieval gap แล้วให้ระบบสร้าง query variations หรือรูปประโยคที่ผู้ใช้อาจใช้ถาม โดยทุก variation ต้องชี้กลับไปยัง official KB passage เดิม สิ่งนี้เรียกว่า retrieval memory ครับ
+## สไลด์ 20 · Work Plan, Expected Outcomes, and References · A7 · References
 
-แต่ถ้าระบบดึงหลักฐานถูกแล้วแต่ยังเลือก diagnosis ผิด เราจะจัดเป็น reasoning failure แล้วสร้าง corrective instruction เช่น เมื่อไม่พบ event recording อย่าเพิ่งสรุปว่า SD card เสีย ให้ตรวจ motion detection ก่อน นี่คือ corrective memory ครับ
+ใช้ตอบคำถามเท่านั้น ไม่จับเวลา: รายการอ้างอิงฉบับเต็มอยู่ในรายงาน
 
-ก่อนเข้า memory ทุก candidate ต้องผ่าน validator ซึ่งตรวจ schema, diagnosis label, evidence ID, exact evidence span, ความสอดคล้อง และรายการซ้ำ ถ้าไม่ผ่านจะถูกส่งไป quarantine และไม่สามารถมีผลกับเคสภายหลังได้
+## สไลด์ 21 · Required Data and Data Sources · A8 · Fixed knowledge, frozen answer key
 
-คำว่า collective ในที่นี้จึงไม่ได้หมายถึงการเก็บ transcript ทั้งหมด แต่หมายถึง shared memory ที่รวบรวมบทเรียนซึ่งกลั่นมาจากหลายเคส แล้วเปิดให้เคสใหม่ค้นกลับมาใช้ได้ครับ
+ใช้ตอบคำถามเท่านั้น ไม่จับเวลา: 271 FAQ, 127 ฉบับที่ approved ใช้เป็นหลักฐาน, 30 เคส, threshold 0.49 จากข้อมูล dev (ถูก 30/32)
 
-ประเด็นสำคัญคือระบบไม่ได้แก้ model weights และไม่ได้ fine-tune โมเดล การ self-improvement เกิดจากการปรับ external memory ที่ระบบค้นได้ในอนาคตครับ
+## สไลด์ 22 · Key Performance Indicators and Success Metrics · A9 · What counts as success
 
-### Transition
+ใช้ตอบคำถามเท่านั้น ไม่จับเวลา: Hit@2 (หลัก), Hit@5, rank/MRR และ harm
 
-เพื่อวัดว่า memory นี้ช่วยจริงหรือไม่ ผมจะใช้การทดลองที่ควบคุมตัวแปรระหว่างสองระบบครับ
+## สไลด์ 23 · Work Plan, Expected Outcomes, and References · A10 · Offline back-office view
 
----
+ใช้ตอบคำถามเท่านั้น ไม่จับเวลา: เปิด demo จริงได้จากไฟล์ back-office.html: walkthrough เริ่มจาก B1-NEWNET ไปจนถึง B3-QR
 
-## Slide 6 — Required Data and Evidence Pipeline
+## สไลด์ 24 · Ethics, Privacy, Security, and Responsible AI · A11 · What this does not show
 
-**เวลาเป้าหมาย: 1 นาที**
+ใช้ตอบคำถามเท่านั้น ไม่จับเวลา: มีแค่ 16 เคส linked, ข้อมูลสังเคราะห์, threshold ทับกัน 30/32, anchor ข้าม pattern และ writer ไม่ deterministic, ใช้โมเดลเดียว
 
-### Speaker notes
+## คำถามที่อาจถูกถาม
 
-ข้อมูลของโครงการเริ่มจาก official Tuya support หรือ developer pages ประมาณ 4 ถึง 6 หน้า แล้วตัดเป็น knowledge-base passages สั้น ๆ ประมาณ 10 ถึง 20 passages โดยเก็บ source URL และข้อความหลักฐานไว้อย่างชัดเจนครับ
-
-[ชี้ data pipeline]
-
-จาก official evidence ผู้วิจัยจะสร้าง scenario card ที่กำหนด allowed facts, distractors, gold diagnosis และ expected evidence ไว้ก่อน จากนั้น AI สอง role จึงสร้างภาษาของบทสนทนา Customer Simulator เห็น hidden scenario และเปิดเผยเฉพาะข้อมูลที่อนุญาต ส่วน Support Interviewer เห็นเพียงบทสนทนาและถามคำถามกลาง ๆ โดยไม่เห็นเฉลยครับ
-
-ผลลัพธ์คือเคสจำลอง 24 เคส แบ่งเป็น 3 batch แต่ละเคสต้องมี gold diagnosis, expected evidence ID และ gold evidence span ที่พบได้จริงใน official passage นอกจากนี้จะเก็บ prompt รุ่นโมเดล retrieved IDs routing validation token usage และ cost เพื่อให้ตรวจย้อนหลังได้
-
-ก่อนเริ่มทดลอง ผู้วิจัยจะตรวจว่าไม่มี facts นอก scenario ไม่มี interviewer ที่บอก diagnosis ไม่มี transcript ซ้ำ และไม่มี source-case link ที่ย้อนจาก batch ก่อนหน้าไปหาอนาคต จากนั้นจึง freeze dataset ครับ
-
-ประเด็นสำคัญคือ AI ช่วยสร้างรูปแบบภาษาของบทสนทนา แต่ไม่ได้สร้างเฉลยของตัวเอง Gold label และหลักฐานถูกกำหนดและตรวจสอบจาก official source ก่อนทดลองครับ
-
-### Transition
-
-เมื่อได้ frozen dataset แล้ว เราจึงนำข้อมูลชุดเดียวกันไปทดสอบทั้งสองเงื่อนไขครับ
-
----
-
-## Slide 7 — Controlled Three-Batch Experiment
-
-**เวลาเป้าหมาย: 1 นาที 25 วินาที**
-
-### Speaker notes
-
-ข้อมูลทดลองจะเป็นบทสนทนาจำลองทั้งหมด 24 เคส แบ่งเป็น 3 batch batch ละ 8 เคส แต่ละเคสมีประมาณ 2 ถึง 4 turns และครอบคลุมสามกลุ่มปัญหา ได้แก่ กล้อง offline ปัญหาการดูภาพหรือบันทึกวิดีโอ และปัญหา motion alert หรือ event recording ครับ
-
-[ชี้สองแถว Static และ Self-Improving]
-
-จากนั้นจะเปรียบเทียบสองเงื่อนไข Static RAG ใช้ official KB แบบคงที่ตลอดทั้งสาม batch ส่วน Self-Improving RAG เริ่มด้วย KB เดียวกันและ memory ว่าง หลังจบ Batch 1 ระบบจึงสร้าง Update 1 เพื่อใช้กับ Batch 2 และ 3 และหลัง Batch 2 จึงสร้าง Update 2 เพื่อใช้กับ Batch 3 ครับ
-
-ทั้งสองฝั่งใช้โมเดล prompt embedding retrieval setting เคส และลำดับเดียวกัน ความแตกต่างเพียงอย่างเดียวคือ memory policy
-
-ทุกเคส gold label ความเชื่อมโยงของ pattern และหลักฐานจะถูก freeze ก่อน Batch 1 ที่สำคัญ memory จาก batch หนึ่งจะใช้ได้เฉพาะกับ batch ถัดไป และจะไม่ย้อนกลับไปให้คะแนน batch ที่สร้าง memory นั้นใหม่ วิธีนี้ช่วยลดปัญหา temporal leakage ครับ
-
-### Transition
-
-เมื่อได้ผลจากทั้งสองเงื่อนไขแล้ว เราจะไม่ได้ดูแค่ว่าคำตอบดีขึ้นหรือไม่ แต่จะตรวจด้วยว่า autonomous memory สร้างความเสี่ยงใหม่หรือเปล่าครับ
-
----
-
-## Slide 8 — Success Measures and Safety Controls
-
-**เวลาเป้าหมาย: 1 นาที 35 วินาที**
-
-### Speaker notes
-
-ตัวชี้วัดหลักคือ Paired Diagnosis Accuracy by batch เพราะทั้งสองระบบตอบเคสชุดเดียวกัน เราจึงเปรียบเทียบได้ตรง ๆ ว่าในแต่ละ batch ฝั่งใดตอบถูกมากกว่า เป้าหมายที่ตั้งไว้สำหรับ Batch 3 คือ Self-Improving RAG ตอบถูกมากกว่า Static RAG อย่างน้อยหนึ่งเคส จากทั้งหมดแปดเคสครับ ตัวเลขนี้เป็น target ไม่ใช่ผลลัพธ์ที่เกิดขึ้นแล้ว
-
-ตัวชี้วัดที่สองคือ Repeated Diagnostic Error Rate ซึ่งดูว่าเคสใหม่ที่เชื่อมกับ pattern ก่อนหน้า ยังทำ diagnosis ผิดแบบเดิมซ้ำหรือไม่ เป้าหมายคือให้ฝั่ง self-improving มี repeated error น้อยกว่าอย่างน้อยหนึ่งเคส
-
-นอกจากนี้จะวัด Evidence Hit Rate ว่าระบบดึง official evidence ที่ควรใช้เข้ามาใน top-k ได้หรือไม่ และวัดคุณภาพของ memory ผ่าน acceptance rate กับ contamination เป้าหมายคือ candidate ผ่าน validator อย่างน้อย 80 เปอร์เซ็นต์ และไม่พบ memory ที่มี label หรือหลักฐานไม่ถูกต้องหลุดเข้าไปครับ
-
-RAGAS จะใช้วัด Faithfulness และ Response Relevancy เป็นสัญญาณเสริม แต่จะไม่ใช้แทน gold diagnosis หรือ expected evidence เพราะ LLM-based evaluation เองก็มีความแปรปรวนได้
-
-ในด้าน responsible AI โครงการใช้เฉพาะ synthetic text ไม่มีข้อมูลส่วนบุคคล รหัสผ่าน ภาพจากกล้อง หรือ live stream และแยก official KB ที่แก้ไม่ได้ออกจาก experience memory ที่ระบบสร้างขึ้น ทุก routing decision และ memory update จะถูกเก็บไว้ตรวจสอบครับ
-
-สุดท้าย ทุกเคสจะถูกวิเคราะห์ว่า memory ช่วย ทำให้แย่ลง หรือไม่เปลี่ยนแปลง หากผลรวมไม่ดีขึ้นหรือแย่ลง ก็ยังถือเป็นผลการทดลองที่มีความหมาย และจะไม่มีการเลือก rerun เฉพาะส่วนเพื่อให้ผลดูดีขึ้นครับ
-
-### Transition
-
-ส่วนสุดท้ายคือความเป็นไปได้ในการทำโครงการนี้ให้เสร็จภายในข้อจำกัดที่มีครับ
-
----
-
-## Slide 9 — Six-Week Implementation Plan
-
-**เวลาเป้าหมาย: 1 นาที 10 วินาที**
-
-### Speaker notes
-
-[ชี้ตาม Gantt chart จากซ้ายไปขวา]
-
-โครงการมีเวลารวมประมาณ 30 ชั่วโมงใน 6 สัปดาห์ หรือเฉลี่ยสัปดาห์ละ 5 ชั่วโมงครับ
-
-สัปดาห์แรกจะกำหนด protocol สร้าง official KB และเริ่มออกแบบ dataset จากนั้นสัปดาห์ที่สองจะสร้างและตรวจ 24 เคสให้เสร็จ แล้ว freeze dataset ก่อนเริ่มการทดลอง
-
-สัปดาห์ที่สามจะพัฒนา Static RAG และ evaluation pipeline สัปดาห์ที่สี่จะต่อ autonomous memory loop ซึ่งประกอบด้วย feedback router, memory generator, validator และ quarantine เมื่อระบบครบแล้ว สัปดาห์ที่ห้าจึง freeze code และรันการทดลองทั้งสองเงื่อนไข ส่วนการวิเคราะห์เริ่มได้ทันทีที่ผลออกและทำต่อในสัปดาห์ที่หก พร้อมจัดทำรายงานและ offline demo ครับ
-
-แผนนี้ใช้เวลาทำงาน 27 ชั่วโมง และกัน reserve อีก 3 ชั่วโมง งบ API ไม่เกิน 20 ดอลลาร์ โดยกัน 4 ดอลลาร์ไว้สำหรับ RAGAS ระบบจะรันบนเครื่องส่วนตัวโดยใช้ OpenAI API, ChromaDB และ Python หรือ Jupyter ครับ
-
-ผลลัพธ์ที่คาดหวังไม่ใช่การพิสูจน์ว่าระบบพร้อมใช้งานจริง แต่เป็น autonomous memory loop ที่ตรวจสอบได้ พร้อมผลเปรียบเทียบว่า evidence-grounded experience memory ช่วยการวินิจฉัยในเคสใหม่ ไม่มีผล หรือสร้าง harmful feedback ภายใต้การทดลองที่ควบคุมไว้ครับ
-
-ขอบคุณครับ
-
----
-
-## Timing Summary
-
-| Slide | Target time |
-| :--- | ---: |
-| Cover | 0:20 |
-| Slide 1 — Problem and motivation | 1:00 |
-| Slide 2 — Scope and boundaries | 0:55 |
-| Slide 3 — Intended users and stakeholders | 0:45 |
-| Slide 4 — Research gap and questions | 1:20 |
-| Slide 5 — Autonomous feedback loop | 1:45 |
-| Slide 6 — Required data and sources | 1:00 |
-| Slide 7 — Experimental design | 1:25 |
-| Slide 8 — Evaluation and safety | 1:35 |
-| Slide 9 — Feasibility and work plan | 1:10 |
-| **Total** | **11:15** |
-
-## Terms to Explain Consistently
-
-| Term | Short spoken explanation |
-| :--- | :--- |
-| Static RAG | RAG ที่ใช้ knowledge base คงที่และไม่เก็บบทเรียนจากเคสก่อนหน้า |
-| Collective experience memory | Shared external memory ที่รวบรวมบทเรียนซึ่งผ่านการประเมินและตรวจสอบแล้วจากหลายเคส |
-| Retrieval memory | รูปแบบคำถามเพิ่มเติมที่เชื่อมกลับไปยัง official KB passage เดิม |
-| Corrective memory | กฎแก้ไขที่ใช้หลักฐานแยก diagnosis ที่ผิดออกจาก diagnosis ที่ควรเลือก |
-| Retrieval gap | ระบบตอบผิดเพราะค้น expected evidence ไม่พบ |
-| Reasoning failure | ระบบค้น expected evidence พบ แต่ยังเลือก diagnosis ผิด |
-| Quarantine | พื้นที่แยก candidate ที่ไม่ผ่าน validation เพื่อไม่ให้มีผลกับเคสใหม่ |
-| RAGAS | เครื่องมือประเมินคุณภาพ RAG ที่ใช้เป็นสัญญาณเสริม ไม่ใช่ตัวตัดสิน diagnosis หลัก |
-| Temporal leakage | การปล่อยให้ข้อมูลจากเคสหนึ่งย้อนกลับไปช่วยประเมินเคสเดิมหรือข้อมูลในอดีต |
-
-## Delivery Reminders
-
-- อย่าอ่านตารางทุกช่อง ให้ชี้เฉพาะ metric หรือช่วงเวลาที่กำลังอธิบาย
-- ใช้เวลามากที่สุดกับ Slide 5 เพราะเป็น contribution หลักของโครงการ
-- เมื่อพูดถึงตัวเลข ให้ใช้คำว่า “เป้าหมาย” หรือ “proposed target” เสมอ
-- อย่ากล่าวว่า Tuya เป็นส่วนหนึ่งของชื่อโครงการ ให้เรียกว่า experimental domain
-- อย่ากล่าวว่าระบบเรียนรู้ด้วยการเทรนโมเดล ให้ย้ำว่าเป็นการเพิ่ม external memory
-- ถ้าต้องลดเหลือ 9 นาที ให้ย่อรายละเอียด Literature Review ใน Slide 4 และ metric รองใน Slide 8 ก่อน แต่อย่าตัดคำอธิบาย feedback routes, data provenance หรือ temporal control
+1. **ทำไม trigger ไม่ดูว่าคำตอบถูกหรือผิด**
+   งานนี้วัดเรื่อง retrieval trigger จึงดูแค่ว่าหลักฐานที่ถูกต้องหลุดเข้าไปถึงโมเดลหรือไม่ เพราะ label ที่เลือกจากตัวเลือกจำกัดอาจถูกได้แม้ไม่มีหลักฐาน
+2. **threshold 0.49 เลือกอย่างไร**
+   คาลิเบรตจากคู่ข้อมูล development ที่แยกจาก benchmark ด้วยกฎที่ตั้งไว้ล่วงหน้า ได้ผลถูก 30 จาก 32 คู่ แล้ว pin ค่าไว้ก่อนรัน
+3. **ทำไมไม่วัด diagnosis**
+   ระบบบันทึก label ไว้ แต่ label ถูกเลือกจาก 8 ตัวเลือกที่กำหนดไว้ จึงเดาได้ง่าย และไม่ได้บอกว่าแก้ปัญหาได้จริงหรือไม่ เราจึงวัดที่หลักฐาน ซึ่ง FAQ ทางการมีขั้นตอนการแก้อยู่
+   ถ้าถูกถามเรื่องเป้าด้าน diagnosis: เป้าด้าน diagnosis ไม่ผ่านเพราะ ceiling ไม่มีเคสไหนแย่ลง
+4. **จำนวนเคสพอไหม**
+   ไม่พอสำหรับข้อสรุปทางสถิติ เรารายงานเป็นผลระดับเคสของ proof of concept
+5. **ข้อมูลสังเคราะห์เชื่อถือได้แค่ไหน**
+   เขียนจากรูปแบบปัญหาจริงในเอกสาร Tuya และช่างตรวจทุกเคส แต่ไม่ใช่ข้อมูลลูกค้าจริง จึงต้องทดสอบกับข้อมูลจริงต่อไป
+6. **ผลข้างเคียงของ HUAWEI ถือเป็น harm ไหม**
+   ตามนิยามที่ตั้งไว้ล่วงหน้าไม่นับ เพราะ Hit@2 ไม่เปลี่ยน แต่เรารายงานไว้ เพราะแสดงว่า anchor ข้ามรูปแบบปัญหาได้
+7. **ทำไมมี 3 batch**
+   เพื่อดูว่า memory สะสมข้าม batch ได้หรือไม่ ซึ่งได้ผลจริงในเคส QR และ EVENT ของ Batch 3 protocol ขยายเป็น 3 batch ก่อนรันครั้งที่รายงาน และรันครั้งเดียว
+8. **ทำงานตามไทม์ไลน์อย่างไร**
+   ตอบตามจริง สไลด์ A5 คือแผนตาม proposal ไม่ใช่บันทึกวันที่ทำงาน ห้ามอ้างวันที่ที่ไม่ได้เกิดขึ้นจริง

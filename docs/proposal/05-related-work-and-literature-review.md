@@ -14,7 +14,7 @@ The literature review covers eight verified works across five connected areas: r
 | Asai et al. (2024), **Self-RAG** | Trains a model to retrieve and critique using reflection tokens | Improved factuality and retrieval control across several tasks | Requires specialized training, outside the API-only 30-hour scope |
 | Kamoi et al. (2024) | Surveys intrinsic and externally guided LLM self-correction | Intrinsic self-correction is unreliable without dependable external feedback | Provides design guidance rather than an automated memory-update implementation |
 | Es et al. (2024), **RAGAS** | Uses automated metrics to assess retrieval and generation quality | Separates dimensions such as faithfulness, context precision, context recall, and response relevance | LLM-based scores add cost and variability and should not be the sole feedback signal |
-| **This Project** | Routes evaluated interactions into grounded Q&A anchors or corrective instructions, validates them automatically, and makes accepted memory available to later batches | Tests whether an autonomous memory-update loop produces a measurable learning trend without model training | Small synthetic benchmark, fixed domain, automated evaluators, and limited generalizability |
+| **This Project** | Turns verified retrieval misses into evidence-linked query anchors, validates them automatically, and makes accepted memory available in later batches | Tests whether an autonomous memory-update loop changes retrieval and diagnosis on unseen cases without model training | Small synthetic benchmark, fixed domain, pre-verified references, and limited generalizability |
 
 ## Synthesis by Research Stream
 
@@ -24,23 +24,23 @@ RAG establishes the static retrieval-and-generation baseline (Lewis et al., 2020
 
 ### Feedback and Collective Experience Memory
 
-Reflexion and ExpeL demonstrate that language can carry feedback or experience across attempts without gradient-based model updates (Shinn et al., 2023; Zhao et al., 2024). MemoryBank demonstrates the broader value of external long-term memory (Zhong et al., 2023). The proposed system combines these ideas in a small shared collection containing retrieval memory from successful or missed-retrieval cases and corrective memory from verified reasoning failures.
+Reflexion and ExpeL demonstrate that language can carry feedback or experience across attempts without gradient-based model updates (Shinn et al., 2023; Zhao et al., 2024). MemoryBank demonstrates the broader value of external long-term memory (Zhong et al., 2023). The proposed system combines these ideas in a small shared collection containing evidence-linked query anchors from cases whose expected passages were all missed.
 
 ### Reliability of Autonomous Self-Correction
 
-Kamoi et al. (2024) warn that intrinsic self-correction is unreliable without dependable external feedback. Therefore, the feedback router does not let the model decide correctness from its own confidence. Diagnosis correctness is determined against a frozen gold label, retrieval failure is determined from expected evidence identifiers, and generated memory must cite an exact evidence span from the supplied KB. RAGAS scores are secondary quality signals rather than the only trigger for learning.
+Kamoi et al. (2024) warn that intrinsic self-correction is unreliable without dependable external feedback. Therefore, the feedback router does not let the model decide correctness from its own confidence. Diagnosis correctness is determined against a frozen gold label, retrieval failure is determined from expected evidence identifiers, and generated memory must cite an exact evidence span from the supplied KB. The router uses deterministic checks for this proof of concept.
 
 ### Evaluation
 
-RAGAS provides automated metrics for inspecting retrieval and generation quality (Es et al., 2024). This project uses RAGAS Faithfulness and Response Relevancy alongside deterministic Diagnosis Accuracy, Evidence Hit Rate, and Repeated Diagnostic Error Rate. This combination preserves an objective task outcome while still testing an established RAG evaluation library.
+RAGAS provides automated metrics for inspecting retrieval and generation quality (Es et al., 2024). This proof of concept measures retrieval against frozen references, reporting Evidence Hit@2 and rank-based retrieval measures.
 
 ## Research Gap
 
-Prior work separately studies static RAG, query generation, verbal reflection, long-term memory, and automated evaluation. The gap addressed here is an inspectable closed loop that uses evaluated support interactions to choose an improvement action, automatically validates the generated knowledge, accumulates accepted items across batches, and compares its learning curve with a static RAG system.
+Prior work separately studies static RAG, query generation, verbal reflection, long-term memory, and automated evaluation. The gap addressed here is an inspectable closed loop that uses evaluated support interactions to identify retrieval misses with known evidence, automatically validates query anchors, and compares performance on unseen cases with a static RAG system.
 
 | Condition | Official KB | Experience-Memory Update | Cases and Model |
 | :--- | :---: | :---: | :--- |
 | Static RAG | Fixed | None | Same frozen batches and model |
-| Self-Improving RAG | Fixed | Automatic update after each completed batch | Same frozen batches and model |
+| Self-Improving RAG | Fixed | One automatic update after Batch 1 | Same frozen batches and model |
 
 The study does not optimize prompts, fine-tune the language model, or use live customer feedback. Its intervention is limited to the autonomous construction, validation, and retrieval of collective experience memory.

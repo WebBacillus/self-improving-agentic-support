@@ -1,0 +1,4 @@
+-r ../truex_manuals/requirements.txt
+pydantic>=2.12,<3
+langgraph>=1,<2
+opik>=2,<3
